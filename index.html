@@ -20,6 +20,7 @@ input,select{background:#0c130e;border:1px solid var(--line);border-radius:9px;p
 .hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#26351f;border:1px solid #536b39;color:#e3f3d0;margin:12px 0}.warn{background:#3a2a19;border-color:#805a2e;color:#ffe0b5}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button.active{background:var(--green);color:#142014}.tabs button:not(.active){background:#26382b;color:var(--text);border:1px solid var(--line)}
 .station-card{cursor:pointer;text-align:left;width:100%;background:#101812;color:var(--text);border:1px solid var(--line);padding:15px;border-radius:13px}.station-card.selected{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.upgrade-card{background:#101812;border:1px solid var(--line);border-radius:13px;padding:15px}.upgrade-card.ready{border-color:#668d3d}.upgrade-card h3{margin:0 0 5px}.upgrade-card .upgrade-items{margin-top:10px}.upgrade-card .upgrade-item{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #26352a}.upgrade-card .upgrade-item:last-child{border:0}
 .requirement{display:flex;gap:10px;align-items:center;border-bottom:1px solid #26352a;padding:10px 0}.requirement:last-child{border:0}.requirement input{width:19px;height:19px;flex:0 0 19px;accent-color:var(--green)}.requirement .reqname{flex:1}.requirement .reqqty{color:var(--mint);white-space:nowrap;font-weight:700}
 .small{font-size:12px}.status{color:var(--mint);font-size:13px}
 footer{text-align:center;color:#718176;font-size:12px;padding:25px}
@@ -69,6 +70,17 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
   </div>
   <div id="collectionList" class="muted">De berekening verschijnt zodra de PvE-database geladen is.</div>
   <p class="muted small">Dit overzicht telt materialen voor de eerstvolgende upgrade van ieder station op. Je voorraad wordt alleen vergeleken; aantallen worden niet automatisch afgetrokken. Controleer vereisten altijd in-game.</p>
+</div>
+
+<div class="panel" style="margin-bottom:16px">
+  <div class="topline"><div><h2 style="margin:0">Upgradeplanner</h2><div class="muted">Per station zie je of je de materialen voor de volgende upgrade al hebt.</div></div><button class="secondary" id="refreshPlanner">Planner vernieuwen</button></div>
+  <div class="row" style="margin-bottom:10px">
+    <div class="notice" style="margin:0;flex:1"><strong id="plannerReady">0</strong><div class="small">Klaar voor upgrade</div></div>
+    <div class="notice warn" style="margin:0;flex:1"><strong id="plannerWaiting">0</strong><div class="small">Materialen tekort</div></div>
+    <div class="notice" style="margin:0;flex:1"><strong id="plannerMax">0</strong><div class="small">Maximaal level</div></div>
+  </div>
+  <div id="upgradePlanner" class="grid"><div class="muted">De planner verschijnt zodra de PvE-database geladen is.</div></div>
+  <p class="muted small">De planner vergelijkt je voorraad per station. Dezelfde materialen kunnen dus bij meerdere stations als beschikbaar staan; ze worden niet automatisch gereserveerd of afgetrokken.</p>
 </div>
 
 <div class="panel" style="margin-bottom:16px">
@@ -126,6 +138,7 @@ onAuthStateChanged(auth, async user => {
     renderNick();
     await loadDatabase();
     renderCollectionOverview();
+    renderUpgradePlanner();
   } catch(e) {
     $("dataStatus").textContent = "Je profiel kon niet worden geladen: " + e.message;
   }
@@ -148,8 +161,8 @@ function renderInventory(){
     const row=document.createElement("div");row.className="requirement";
     const title=document.createElement("span");title.className="reqname";title.textContent=name;
     const count=document.createElement("input");count.type="number";count.min="0";count.step="1";count.value=String(qty);count.setAttribute("aria-label","Aantal "+name);count.style.maxWidth="100px";
-    count.onchange=async()=>{const n=Math.max(0,Math.floor(Number(count.value)||0));if(n===0)delete profile.inventory[name];else profile.inventory[name]=n;await saveProfile("Voorraad opgeslagen in jouw persoonlijke account.");renderInventory();renderCollectionOverview();};
-    const del=document.createElement("button");del.className="secondary";del.textContent="Verwijder";del.onclick=async()=>{delete profile.inventory[name];await saveProfile("Materiaal verwijderd uit jouw persoonlijke voorraad.");renderInventory();renderCollectionOverview();};
+    count.onchange=async()=>{const n=Math.max(0,Math.floor(Number(count.value)||0));if(n===0)delete profile.inventory[name];else profile.inventory[name]=n;await saveProfile("Voorraad opgeslagen in jouw persoonlijke account.");renderInventory();renderCollectionOverview();renderUpgradePlanner();};
+    const del=document.createElement("button");del.className="secondary";del.textContent="Verwijder";del.onclick=async()=>{delete profile.inventory[name];await saveProfile("Materiaal verwijderd uit jouw persoonlijke voorraad.");renderInventory();renderCollectionOverview();renderUpgradePlanner();};
     row.append(title,count,del);list.append(row);
   });
 }
@@ -165,6 +178,7 @@ $("addInventory").onclick=async()=>{
   await saveProfile("Voorraad opgeslagen in jouw persoonlijke account.");
   renderInventory();
   renderCollectionOverview();
+  renderUpgradePlanner();
 };
 
 function renderNick(){
@@ -190,6 +204,7 @@ async function loadDatabase(){
     $("dataStatus").textContent = stations.length+" PvE-hideoutstations geladen. Kies een station om de upgradevereisten te bekijken.";
     renderStations();
     renderCollectionOverview();
+    renderUpgradePlanner();
     if(selectedStation && !stations.some(s=>s.id===selectedStation.id)) selectedStation=null;
     if(selectedStation) showStation(selectedStation.id);
   } catch(e) {
@@ -255,6 +270,53 @@ function renderCollectionOverview(){
   addGroup("Nog verzamelen",missingRows,false);
   addGroup("Compleet",completeRows,true);
 }
+function renderUpgradePlanner(){
+  const target=$("upgradePlanner");
+  if(!target) return;
+  if(!stations.length){target.textContent="De PvE-database is nog niet beschikbaar.";return;}
+  const cards=[];
+  let ready=0, waiting=0, maxed=0;
+  stations.forEach(station=>{
+    const progress=stationProgress(station);
+    if(progress.current>=progress.max){maxed++;return;}
+    const next=(station.levels||[]).find(level=>Number(level.level)===progress.current+1);
+    if(!next) return;
+    const requirements=(next.itemRequirements||[]).map(req=>{
+      const item=reqItem(req);
+      const key=Object.keys(profile.inventory||{}).find(name=>normalizeMaterialName(name)===normalizeMaterialName(item.name));
+      const owned=key ? Math.max(0,Number(profile.inventory[key])||0) : 0;
+      return {...item,owned,missing:Math.max(0,item.count-owned)};
+    });
+    const missing=requirements.reduce((sum,item)=>sum+item.missing,0);
+    const isReady=missing===0;
+    if(isReady) ready++; else waiting++;
+    cards.push({station,next,requirements,isReady,missing});
+  });
+  $("plannerReady").textContent=String(ready);
+  $("plannerWaiting").textContent=String(waiting);
+  $("plannerMax").textContent=String(maxed);
+  target.innerHTML="";
+  if(!cards.length){target.textContent="Alle stations zijn maximaal of er zijn geen volgende upgrades beschikbaar.";return;}
+  cards.sort((a,b)=>(a.isReady===b.isReady? a.station.name.localeCompare(b.station.name,"nl") : (a.isReady?-1:1)));
+  cards.forEach(card=>{
+    const el=document.createElement("div");el.className="upgrade-card"+(card.isReady?" ready":"");
+    const heading=document.createElement("h3");heading.textContent=card.station.name||"Onbekend station";
+    const meta=document.createElement("div");meta.className="muted small";meta.textContent="Volgende upgrade: level "+(card.next.level??"?");
+    const status=document.createElement("div");status.className=card.isReady?"status":"muted small";status.style.marginTop="7px";status.textContent=card.isReady?"✓ Alle materialen aanwezig":"Nog "+card.missing+" materiaal/item(s) nodig";
+    const list=document.createElement("div");list.className="upgrade-items";
+    if(!card.requirements.length){const none=document.createElement("div");none.className="muted small";none.textContent="Geen materiaalvereisten vermeld.";list.append(none);}
+    card.requirements.forEach(item=>{
+      const line=document.createElement("div");line.className="upgrade-item small";
+      const name=document.createElement("span");name.textContent=item.name;
+      const qty=document.createElement("strong");qty.textContent=item.owned+" / "+item.count+(item.missing?" · tekort "+item.missing:" · ✓");
+      line.append(name,qty);list.append(line);
+    });
+    const open=document.createElement("button");open.className="secondary";open.style.marginTop="12px";open.textContent="Bekijk station";open.onclick=()=>showStation(card.station.id);
+    el.append(heading,meta,status,list,open);target.append(el);
+  });
+}
+$("refreshPlanner").onclick=renderUpgradePlanner;
+
 $("refreshCollection").onclick=renderCollectionOverview;
 
 function stationProgress(station){
@@ -311,6 +373,7 @@ $("currentLevel").onchange=async()=>{
   await saveProfile();
   showStation(selectedStation.id);
   renderCollectionOverview();
+  renderUpgradePlanner();
 };
 function renderRequirements(s){
   const current=Number(profile.hideoutProgress[s.id]?.level)||0;
