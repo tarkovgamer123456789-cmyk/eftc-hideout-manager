@@ -62,6 +62,36 @@ button:hover{filter:brightness(1.08)}
 footer{border-top:1px solid #26352a;margin-top:35px;color:#829184}
 @media(max-width:600px){.eftc-header{padding:20px 12px}.brand-mark{width:72px;height:80px}.sub{font-size:9px;letter-spacing:.1em}.header-motto{font-size:9px;letter-spacing:.1em}.header-stamp{font-size:7px}.command-nav{justify-content:stretch;gap:6px}.command-nav a{flex:1 1 42%;justify-content:center;padding:9px 6px;font-size:11px}.section-kicker{display:block;margin:5px 0 0 43px}.panel h2{font-size:18px}}
 
+
+/* EFTC ULTIMATE PLATFORM — dashboard, quests and 3D map */
+.dashboard-intro{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin:0 0 16px}
+.hero-card{background:linear-gradient(120deg,#1c2b20,#101812);border:1px solid #536b39;border-radius:14px;padding:20px}
+.hero-card h1{margin:0 0 6px;color:#c1d98b;font-size:clamp(22px,3vw,30px)}
+.hero-card p{margin:0;color:var(--muted)}
+.stat-card{background:#101812;border:1px solid var(--line);border-radius:12px;padding:15px}
+.stat-card strong{display:block;color:var(--mint);font-size:23px}
+.platform-nav a:first-child{border-color:var(--orange)}
+.platform-section{scroll-margin-top:95px;margin-bottom:16px}
+.map-shell{position:relative;background:#080e0b;border:1px solid #536b39;border-radius:13px;overflow:hidden;min-height:440px}
+#customs3d{display:block;width:100%;height:440px;outline:none}
+.map-overlay{position:absolute;left:12px;top:12px;pointer-events:none;background:#0b100de8;border:1px solid #536b39;border-radius:9px;padding:9px 12px;font-size:12px}
+.map-overlay strong{display:block;color:var(--mint);letter-spacing:.08em}
+.map-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.map-controls button{font-size:12px;padding:9px 12px}
+.map-marker-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-top:12px}
+.map-marker{background:#101812;color:var(--text);border:1px solid var(--line);text-align:left;padding:11px;border-radius:10px}
+.map-marker.active{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange)}
+.map-marker small{display:block;color:var(--muted);font-weight:500;margin-top:3px}
+.quest-form{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;align-items:end}
+.quest-form .wide{grid-column:1/-1}
+.quest-row{display:flex;align-items:flex-start;gap:11px;padding:13px 0;border-bottom:1px solid #26352a}
+.quest-row:last-child{border:0}.quest-row input{width:19px;height:19px;flex:0 0 19px;margin-top:3px;accent-color:var(--green)}
+.quest-info{flex:1;min-width:0}.quest-info strong{display:block}.quest-info small{color:var(--muted)}
+.quest-row.done .quest-info strong{text-decoration:line-through;color:#9bad9d}
+.quest-delete{padding:7px 10px!important;font-size:12px!important}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:700px){.dashboard-intro{grid-template-columns:1fr}.quest-form{grid-template-columns:1fr}.quest-form .wide{grid-column:auto}#customs3d{height:340px}.map-shell{min-height:340px}}
+
 </style>
 </head>
 <body>
@@ -91,12 +121,45 @@ footer{border-top:1px solid #26352a;margin-top:35px;color:#829184}
 <p class="muted small">Je Google-wachtwoord wordt niet door EFTC opgeslagen.</p>
 </section>
 <section id="app" class="hidden">
-<nav class="command-nav" aria-label="Hoofdnavigatie">
-  <a href="#crew-hq"><span>♟</span> Crew HQ</a>
-  <a href="#materials"><span>▤</span> Materialen</a>
-  <a href="#planner"><span>⌁</span> Upgradeplanner</a>
+<nav class="command-nav platform-nav" aria-label="Hoofdnavigatie">
+  <a href="#tactical-map"><span>⌖</span> Tactical Map</a>
+  <a href="#quest-manager"><span>⚑</span> Quest Manager</a>
   <a href="#hideout"><span>⌂</span> Hideout</a>
+  <a href="#crew-hq"><span>♟</span> Crew HQ</a>
 </nav>
+<div class="dashboard-intro">
+  <div class="hero-card"><div class="section-kicker">EFTC // COMMUNITY OPERATIONS</div><h1>ULTIMATE TARKOV PLATFORM</h1><p>Jouw centrale commandocentrum voor PvE — maps, quests, hideout en crew op één plek.</p></div>
+  <div class="stat-card"><span class="muted small">OPERATIESTATUS</span><strong id="platformStatus">ONLINE</strong><span class="muted small">Persoonlijke voortgang wordt opgeslagen in jouw eigen account.</span></div>
+</div>
+<section id="tactical-map" class="panel platform-section">
+  <div class="section-heading"><div><h2 style="margin:0"><span class="section-icon">⌖</span> Tactical Map <small class="section-kicker">3D FIELD INTEL</small></h2><div class="muted">Eerste prototype: Customs. Draai, zoom en verken de schematische 3D-omgeving.</div></div><span class="badge">PvE</span></div>
+  <div class="notice warn small">Prototypefase: dit is een interactieve, schematische 3D-verkenner en nog geen exacte reconstructie van de officiële Customs-map. Locaties worden stap voor stap gecontroleerd en uitgebreid.</div>
+  <div class="map-controls"><button class="secondary" id="mapReset">Camera resetten</button><button class="secondary" id="mapRotate">Automatisch draaien: uit</button><select id="mapChoice" style="max-width:210px"><option value="customs">Customs — beschikbaar</option><option disabled>Woods — binnenkort</option><option disabled>Shoreline — binnenkort</option><option disabled>Reserve — binnenkort</option><option disabled>Alle overige maps — later</option></select></div>
+  <div class="map-shell"><canvas id="customs3d" aria-label="Interactieve schematische 3D Customs omgeving"></canvas><div class="map-overlay"><strong>CUSTOMS // SECTOR 01</strong><span>3D TACTICAL PREVIEW · PvE</span></div></div>
+  <div class="section-heading" style="margin-top:14px"><strong id="mapMarkerTitle">Selecteer een locatie</strong><span class="muted small">Klik op een locatie hieronder</span></div>
+  <div id="mapMarkerDescription" class="muted small">Kies een marker om de locatie-informatie te bekijken.</div>
+  <div class="map-marker-list" id="mapMarkerList">
+    <button class="map-marker" data-marker="0">🏭 Big Red <small>Opslagloods · westelijke sector</small></button>
+    <button class="map-marker" data-marker="1">🚂 Train Yard <small>Rangeerterrein · centrale sector</small></button>
+    <button class="map-marker" data-marker="2">🏢 Dorms <small>Woongebouwen · oostelijke sector</small></button>
+    <button class="map-marker" data-marker="3">⛽ Gas Station <small>Tankstation · zuidelijke sector</small></button>
+  </div>
+  <p id="mapStatus" class="status small">3D-engine wordt gestart zodra je bent ingelogd…</p>
+</section>
+<section id="quest-manager" class="panel platform-section">
+  <div class="section-heading"><div><h2 style="margin:0"><span class="section-icon">⚑</span> Quest Manager <small class="section-kicker">PVE MISSION CONTROL</small></h2><div class="muted">Bewaar je eigen quests en vink persoonlijke voortgang af. Deze lijst is privé voor jouw account.</div></div></div>
+  <div class="row" style="margin:12px 0"><div class="stat-card"><span class="muted small">TOTAAL</span><strong id="questTotal">0</strong></div><div class="stat-card"><span class="muted small">VOLTOOID</span><strong id="questDone">0</strong></div><div class="stat-card"><span class="muted small">OPENSTAAND</span><strong id="questOpen">0</strong></div></div>
+  <form id="questForm" class="quest-form">
+    <div><label for="questName">Questnaam</label><input id="questName" maxlength="100" placeholder="Bijv. Delivery from the Past" required></div>
+    <div><label for="questTrader">Trader</label><select id="questTrader"><option>Therapist</option><option>Prapor</option><option>Skier</option><option>Peacekeeper</option><option>Mechanic</option><option>Ragman</option><option>Jaeger</option><option>Fence</option><option>Other</option></select></div>
+    <div><label for="questMap">Map</label><select id="questMap"><option>Customs</option><option>Woods</option><option>Shoreline</option><option>Interchange</option><option>Reserve</option><option>Lighthouse</option><option>Streets of Tarkov</option><option>Ground Zero</option><option>The Lab</option><option>Factory</option><option>Multiple / Other</option></select></div>
+    <div class="wide"><label for="questNotes">Notities / doel (optioneel)</label><input id="questNotes" maxlength="240" placeholder="Wat moet je doen of meenemen?"></div>
+    <div class="wide"><button type="submit">+ Quest toevoegen aan mijn lijst</button></div>
+  </form>
+  <div class="section-heading" style="margin-top:20px"><strong>Mijn PvE-quests</strong><input id="questSearch" placeholder="Zoek quest, trader of map…" style="max-width:260px"></div>
+  <div id="questList" style="margin-top:8px" class="muted">Je persoonlijke questlijst is nog leeg.</div>
+  <p class="muted small">Dit is de eerste persoonlijke questlijst. De complete, geverifieerde PvE-questdatabase met prerequisites, itemvereisten en mapmarkers bouwen we hierna in.</p>
+</section>
 <div class="topline panel account-bar">
 <div><div class="muted">INGELOGD ALS</div><strong id="userEmail"></strong><div class="muted" id="userNick"></div></div>
 <button class="secondary" id="logoutBtn">Uitloggen</button>
@@ -201,8 +264,10 @@ onAuthStateChanged(auth, async user => {
   try {
     const snap = await getDoc(doc(db,"users",user.uid));
     profile = snap.exists() ? snap.data() : {nickname:user.displayName || "",stations:[],hideoutProgress:{},inventory:{}};
-    profile.stations ||= []; profile.hideoutProgress ||= {}; profile.inventory ||= {};
+    profile.stations ||= []; profile.hideoutProgress ||= {}; profile.inventory ||= {}; profile.quests ||= [];
     renderInventory();
+    renderQuests();
+    initCustomsMap();
     $("nickname").value = profile.nickname || "";
     renderNick();
     await loadDatabase();
@@ -544,5 +609,91 @@ function renderRequirements(s){
   (next.traderRequirements||[]).forEach(r=>extras.push((r.trader?.name||r.traderName||"Trader")+" level "+(r.level??r.loyaltyLevel??"")));
   $("otherRequirements").textContent=extras.length?"Overige voorwaarden: "+extras.join(" · "):"";
 }
+
+
+// ==========================================================
+// EFTC QUEST MANAGER — persoonlijke quests in users/{uid}
+// ==========================================================
+function renderQuests(){
+  const list=$("questList"); if(!list) return;
+  profile.quests ||= [];
+  const q=($("questSearch")?.value||"").trim().toLowerCase();
+  const all=profile.quests;
+  const visible=all.filter(x=>[x.name,x.trader,x.map,x.notes].join(" ").toLowerCase().includes(q));
+  const done=all.filter(x=>x.done).length;
+  $("questTotal").textContent=String(all.length);
+  $("questDone").textContent=String(done);
+  $("questOpen").textContent=String(all.length-done);
+  list.innerHTML="";
+  if(!visible.length){list.textContent=all.length?"Geen quests gevonden voor deze zoekopdracht.":"Je persoonlijke questlijst is nog leeg. Voeg hierboven je eerste quest toe.";return;}
+  visible.forEach(item=>{
+    const row=document.createElement("div");row.className="quest-row"+(item.done?" done":"");
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!item.done;cb.setAttribute("aria-label","Quest voltooid");
+    cb.onchange=async()=>{item.done=cb.checked;await saveProfile("Questvoortgang opgeslagen in jouw persoonlijke account.");renderQuests();};
+    const info=document.createElement("div");info.className="quest-info";
+    const title=document.createElement("strong");title.textContent=item.name;
+    const meta=document.createElement("small");meta.textContent=(item.trader||"Onbekend")+" · "+(item.map||"Map onbekend")+(item.notes?" · "+item.notes:"");
+    info.append(title,meta);row.append(cb,info);
+    const del=document.createElement("button");del.className="secondary quest-delete";del.textContent="Verwijder";
+    del.onclick=async()=>{if(!confirm("Deze quest uit jouw persoonlijke lijst verwijderen?"))return;profile.quests=profile.quests.filter(x=>x.id!==item.id);await saveProfile("Quest verwijderd.");renderQuests();};
+    row.append(del);list.append(row);
+  });
+}
+$("questForm").addEventListener("submit",async e=>{
+  e.preventDefault();const name=$("questName").value.trim();if(!name)return;
+  profile.quests ||= [];
+  profile.quests.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,trader:$("questTrader").value,map:$("questMap").value,notes:$("questNotes").value.trim(),done:false});
+  await saveProfile("Quest toegevoegd en opgeslagen in jouw persoonlijke account.");
+  $("questForm").reset();renderQuests();
+});
+$("questSearch").addEventListener("input",renderQuests);
+
+// ==========================================================
+// EFTC CUSTOMS — interactieve schematische Three.js preview
+// ==========================================================
+let eftcMapRenderer=null,eftcMapScene=null,eftcMapCamera=null,eftcMapControls=null,eftcMapFrame=0,eftcMapAutoRotate=false;
+const customsMarkers=[
+ {name:"Big Red",desc:"Grote rode opslagloods in de westelijke Customs-sector. Dit is een schematische oriëntatiemarkering, geen exacte in-game positie.",pos:[-15,2,-5]},
+ {name:"Train Yard",desc:"Centraal rangeer- en spoorweggebied. Later koppelen we hier questlocaties en relevante loot-/extractie-informatie aan.",pos:[0,2,1]},
+ {name:"Dorms",desc:"Woongebouwen aan de oostelijke zijde. Hier kunnen later quests, sleutels en doelmarkers worden weergegeven.",pos:[16,2,-4]},
+ {name:"Gas Station",desc:"Tankstation aan de zuidelijke route. Marker is voorlopig indicatief.",pos:[7,2,15]}
+];
+function selectMapMarker(index){
+ const m=customsMarkers[index];if(!m)return;
+ $("mapMarkerTitle").textContent=m.name;$("mapMarkerDescription").textContent=m.desc;
+ document.querySelectorAll(".map-marker").forEach((el,i)=>el.classList.toggle("active",i===index));
+ if(eftcMapControls&&eftcMapCamera){eftcMapControls.target.set(m.pos[0],0,m.pos[2]);eftcMapControls.update();}
+}
+document.querySelectorAll(".map-marker").forEach(el=>el.addEventListener("click",()=>selectMapMarker(Number(el.dataset.marker))));
+$("mapReset").addEventListener("click",()=>{if(!eftcMapCamera||!eftcMapControls)return;eftcMapCamera.position.set(34,30,38);eftcMapControls.target.set(0,0,0);eftcMapControls.update();});
+$("mapRotate").addEventListener("click",()=>{eftcMapAutoRotate=!eftcMapAutoRotate;if(eftcMapControls)eftcMapControls.autoRotate=eftcMapAutoRotate;$("mapRotate").textContent="Automatisch draaien: "+(eftcMapAutoRotate?"aan":"uit");});
+async function initCustomsMap(){
+ if(eftcMapRenderer)return;
+ const canvas=$("customs3d");if(!canvas)return;
+ try{
+  const THREE=await import("https://esm.sh/three@0.161.0");
+  const {OrbitControls}=await import("https://esm.sh/three@0.161.0/examples/jsm/controls/OrbitControls.js");
+  eftcMapScene=new THREE.Scene();eftcMapScene.background=new THREE.Color(0x101a13);eftcMapScene.fog=new THREE.Fog(0x101a13,65,125);
+  eftcMapCamera=new THREE.PerspectiveCamera(48,1,.1,250);eftcMapCamera.position.set(34,30,38);
+  eftcMapRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});eftcMapRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));eftcMapRenderer.shadowMap.enabled=true;
+  eftcMapControls=new OrbitControls(eftcMapCamera,eftcMapRenderer.domElement);eftcMapControls.enableDamping=true;eftcMapControls.maxPolarAngle=Math.PI*.48;eftcMapControls.minDistance=12;eftcMapControls.maxDistance=95;eftcMapControls.target.set(0,0,0);
+  eftcMapScene.add(new THREE.HemisphereLight(0xcfe3c8,0x263328,2));const sun=new THREE.DirectionalLight(0xffe4b8,2.1);sun.position.set(-25,45,20);sun.castShadow=true;eftcMapScene.add(sun);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,80),new THREE.MeshStandardMaterial({color:0x344735,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;eftcMapScene.add(ground);
+  const grid=new THREE.GridHelper(100,40,0x71875b,0x53674a);grid.position.y=.04;eftcMapScene.add(grid);
+  const roadMat=new THREE.MeshStandardMaterial({color:0x343b35,roughness:1});
+  function road(x,z,w,d,rot=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),roadMat);m.position.set(x,.09,z);m.rotation.y=rot;eftcMapScene.add(m);}
+  road(0,0,7,78);road(-19,0,7,65);road(18,0,7,65);road(0,-17,62,6);road(0,17,62,6);
+  const water=new THREE.Mesh(new THREE.BoxGeometry(7,.18,80),new THREE.MeshStandardMaterial({color:0x244d56,metalness:.15,roughness:.35}));water.position.set(-29,.12,0);eftcMapScene.add(water);
+  function building(x,z,w,d,h,color=0x77796c){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.9}));body.position.y=h/2+.12;body.castShadow=true;body.receiveShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.5,.35,d+.5),new THREE.MeshStandardMaterial({color:0x343b35}));roof.position.y=h+.3;g.add(roof);g.position.set(x,0,z);eftcMapScene.add(g);}
+  building(-15,-5,13,10,7,0x9a4938);building(-15,8,7,8,4,0x666d63);building(-2,1,10,7,5,0x77796d);building(4,-2,7,5,4,0x858577);building(15,-5,8,7,8,0x77776b);building(19,5,8,7,8,0x77776b);building(8,15,7,6,3,0x8c7b5b);building(-4,20,10,5,3,0x77796c);
+  const treeMat=new THREE.MeshStandardMaterial({color:0x294a30});const trunkMat=new THREE.MeshStandardMaterial({color:0x514333});
+  for(let i=0;i<38;i++){const x=((i*17)%88)-44,z=((i*29)%68)-34;if(Math.abs(x)<23&&Math.abs(z)<22)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.8,6),trunkMat);trunk.position.set(x,.9,z);eftcMapScene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.3,3.2,7),treeMat);crown.position.set(x,3,z);eftcMapScene.add(crown);}
+  customsMarkers.forEach((m,i)=>{const marker=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,2.8,16),new THREE.MeshStandardMaterial({color:[0xe0a14f,0x9bbd6a,0xd66a52,0x73a8b5][i],emissive:0x1b2416}));marker.position.set(m.pos[0],1.6,m.pos[2]);eftcMapScene.add(marker);const ring=new THREE.Mesh(new THREE.TorusGeometry(.9,.09,8,24),new THREE.MeshBasicMaterial({color:0xf0d18a}));ring.rotation.x=Math.PI/2;ring.position.set(m.pos[0],.25,m.pos[2]);eftcMapScene.add(ring);});
+  const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;eftcMapCamera.aspect=w/h;eftcMapCamera.updateProjectionMatrix();eftcMapRenderer.setSize(w,h,false);};new ResizeObserver(resize).observe(canvas);resize();
+  const animate=()=>{eftcMapFrame=requestAnimationFrame(animate);eftcMapControls.update();eftcMapRenderer.render(eftcMapScene,eftcMapCamera);};animate();
+  $("mapStatus").textContent="3D Customs-prototype geladen. Sleep om te draaien, scroll om te zoomen.";
+ }catch(err){$("mapStatus").textContent="De 3D-kaart kon niet laden. Controleer je internetverbinding of browserondersteuning. Details: "+err.message;}
+}
+
 </script>
 </body></html>
