@@ -54,6 +54,18 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
   <div id="inventoryList" style="margin-top:12px"></div>
   <p class="status" id="inventoryStatus"></p>
 </div>
+
+<div class="panel" style="margin-bottom:16px">
+  <div class="topline"><div><h2 style="margin:0">Mijn verzameloverzicht</h2><div class="muted">Automatische vergelijking van je voorraad met de eerstvolgende upgrade van al je stations.</div></div><button class="secondary" id="refreshCollection">Overzicht vernieuwen</button></div>
+  <div class="row" style="margin-bottom:10px">
+    <div class="notice" style="margin:0;flex:1"><strong id="collectionNeeded">0</strong><div class="small">Benodigd</div></div>
+    <div class="notice" style="margin:0;flex:1"><strong id="collectionOwned">0</strong><div class="small">Op voorraad</div></div>
+    <div class="notice warn" style="margin:0;flex:1"><strong id="collectionMissing">0</strong><div class="small">Nog verzamelen</div></div>
+  </div>
+  <div id="collectionList" class="muted">De berekening verschijnt zodra de PvE-database geladen is.</div>
+  <p class="muted small">Dit overzicht telt materialen voor de eerstvolgende upgrade van ieder station op. Je voorraad wordt alleen vergeleken; aantallen worden niet automatisch afgetrokken. Controleer vereisten altijd in-game.</p>
+</div>
+
 <div class="panel" style="margin-bottom:16px">
 <div class="topline"><div><h2 style="margin:0">PvE Hideout-database</h2><div class="muted">Stations en vereisten uit de actuele PvE-gegevensbron.</div></div><button class="secondary" id="reloadData">Database vernieuwen</button></div>
 <div id="dataStatus" class="notice">PvE-database wordt geladen…</div>
@@ -108,6 +120,7 @@ onAuthStateChanged(auth, async user => {
     $("nickname").value = profile.nickname || "";
     renderNick();
     await loadDatabase();
+    renderCollectionOverview();
   } catch(e) {
     $("dataStatus").textContent = "Je profiel kon niet worden geladen: " + e.message;
   }
@@ -130,8 +143,8 @@ function renderInventory(){
     const row=document.createElement("div");row.className="requirement";
     const title=document.createElement("span");title.className="reqname";title.textContent=name;
     const count=document.createElement("input");count.type="number";count.min="0";count.step="1";count.value=String(qty);count.setAttribute("aria-label","Aantal "+name);count.style.maxWidth="100px";
-    count.onchange=async()=>{const n=Math.max(0,Math.floor(Number(count.value)||0));if(n===0)delete profile.inventory[name];else profile.inventory[name]=n;await saveProfile("Voorraad opgeslagen in jouw persoonlijke account.");renderInventory();};
-    const del=document.createElement("button");del.className="secondary";del.textContent="Verwijder";del.onclick=async()=>{delete profile.inventory[name];await saveProfile("Materiaal verwijderd uit jouw persoonlijke voorraad.");renderInventory();};
+    count.onchange=async()=>{const n=Math.max(0,Math.floor(Number(count.value)||0));if(n===0)delete profile.inventory[name];else profile.inventory[name]=n;await saveProfile("Voorraad opgeslagen in jouw persoonlijke account.");renderInventory();renderCollectionOverview();};
+    const del=document.createElement("button");del.className="secondary";del.textContent="Verwijder";del.onclick=async()=>{delete profile.inventory[name];await saveProfile("Materiaal verwijderd uit jouw persoonlijke voorraad.");renderInventory();renderCollectionOverview();};
     row.append(title,count,del);list.append(row);
   });
 }
@@ -146,6 +159,7 @@ $("addInventory").onclick=async()=>{
   $("inventoryName").value="";$("inventoryQty").value="1";
   await saveProfile("Voorraad opgeslagen in jouw persoonlijke account.");
   renderInventory();
+  renderCollectionOverview();
 };
 
 function renderNick(){
@@ -170,6 +184,7 @@ async function loadDatabase(){
     if(!stations.length) throw new Error("De API gaf geen stations terug in het verwachte formaat.");
     $("dataStatus").textContent = stations.length+" PvE-hideoutstations geladen. Kies een station om de upgradevereisten te bekijken.";
     renderStations();
+    renderCollectionOverview();
     if(selectedStation && !stations.some(s=>s.id===selectedStation.id)) selectedStation=null;
     if(selectedStation) showStation(selectedStation.id);
   } catch(e) {
@@ -179,6 +194,51 @@ async function loadDatabase(){
 $("reloadData").onclick = loadDatabase;
 $("stationSearch").oninput = renderStations;
 $("stationFilter").onchange = renderStations;
+
+
+function normalizeMaterialName(name){
+  return String(name||"").trim().toLocaleLowerCase("nl");
+}
+function renderCollectionOverview(){
+  const target=$("collectionList");
+  if(!target) return;
+  if(!stations.length){target.textContent="De PvE-database is nog niet beschikbaar.";return;}
+  const totals=new Map();
+  stations.forEach(station=>{
+    const current=Number(profile.hideoutProgress[station.id]?.level)||0;
+    const next=(station.levels||[]).find(level=>Number(level.level)===current+1);
+    if(!next) return;
+    (next.itemRequirements||[]).forEach(req=>{
+      const item=reqItem(req), key=normalizeMaterialName(item.name);
+      if(!key) return;
+      const entry=totals.get(key)||{name:item.name,needed:0};
+      entry.needed += Math.max(0,Number(item.count)||0);
+      totals.set(key,entry);
+    });
+  });
+  const rows=[...totals.values()].map(entry=>{
+    const inventoryKey=Object.keys(profile.inventory||{}).find(name=>normalizeMaterialName(name)===normalizeMaterialName(entry.name));
+    const owned=inventoryKey ? Math.max(0,Number(profile.inventory[inventoryKey])||0) : 0;
+    return {...entry,owned,missing:Math.max(0,entry.needed-owned)};
+  }).sort((a,b)=>b.missing-a.missing || a.name.localeCompare(b.name,"nl"));
+  const needed=rows.reduce((sum,row)=>sum+row.needed,0);
+  const owned=rows.reduce((sum,row)=>sum+Math.min(row.owned,row.needed),0);
+  const missing=rows.reduce((sum,row)=>sum+row.missing,0);
+  $("collectionNeeded").textContent=String(needed);
+  $("collectionOwned").textContent=String(owned);
+  $("collectionMissing").textContent=String(missing);
+  target.innerHTML="";
+  if(!rows.length){target.textContent="Er zijn geen materiaalvereisten gevonden voor de eerstvolgende upgrades.";return;}
+  rows.forEach(entry=>{
+    const row=document.createElement("div");row.className="requirement";
+    const name=document.createElement("span");name.className="reqname";name.textContent=entry.name;
+    const count=document.createElement("span");count.className="reqqty";
+    count.textContent=entry.missing===0 ? `✓ ${entry.owned} / ${entry.needed} · compleet` : `${entry.owned} / ${entry.needed} · nog ${entry.missing}`;
+    if(entry.missing===0) count.style.color="var(--green)";
+    row.append(name,count);target.append(row);
+  });
+}
+$("refreshCollection").onclick=renderCollectionOverview;
 
 function stationProgress(station){
   const levels = station.levels || [];
@@ -233,6 +293,7 @@ $("currentLevel").onchange=async()=>{
   profile.hideoutProgress[selectedStation.id].level=Number($("currentLevel").value)||0;
   await saveProfile();
   showStation(selectedStation.id);
+  renderCollectionOverview();
 };
 function renderRequirements(s){
   const current=Number(profile.hideoutProgress[s.id]?.level)||0;
