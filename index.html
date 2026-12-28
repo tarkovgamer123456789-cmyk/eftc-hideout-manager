@@ -81,6 +81,7 @@ footer{border-top:1px solid #26352a;margin-top:35px;color:#829184}
 .map-marker-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin-top:12px}
 .map-marker{background:#101812;color:var(--text);border:1px solid var(--line);text-align:left;padding:11px;border-radius:10px}
 .map-marker.active{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange)}
+.map-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:11px}.map-marker{transition:.15s}.map-marker:hover{border-color:var(--green);transform:translateY(-1px)}
 .map-marker small{display:block;color:var(--muted);font-weight:500;margin-top:3px}
 .quest-form{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;align-items:end}
 .quest-form .wide{grid-column:1/-1}
@@ -132,18 +133,14 @@ footer{border-top:1px solid #26352a;margin-top:35px;color:#829184}
   <div class="stat-card"><span class="muted small">OPERATIESTATUS</span><strong id="platformStatus">ONLINE</strong><span class="muted small">Persoonlijke voortgang wordt opgeslagen in jouw eigen account.</span></div>
 </div>
 <section id="tactical-map" class="panel platform-section">
-  <div class="section-heading"><div><h2 style="margin:0"><span class="section-icon">⌖</span> Tactical Map <small class="section-kicker">3D FIELD INTEL</small></h2><div class="muted">Eerste prototype: Customs. Draai, zoom en verken de schematische 3D-omgeving.</div></div><span class="badge">PvE</span></div>
-  <div class="notice warn small">Prototypefase: dit is een interactieve, schematische 3D-verkenner en nog geen exacte reconstructie van de officiële Customs-map. Locaties worden stap voor stap gecontroleerd en uitgebreid.</div>
+  <div class="section-heading"><div><h2 style="margin:0"><span class="section-icon">⌖</span> Tactical Map <small class="section-kicker">3D FIELD INTEL</small></h2><div class="muted">Customs Tactical Recon · verken sectoren, herkenningspunten en extract-zones in 3D.</div></div><span class="badge">PvE</span></div>
+  <div class="notice warn small">TACTICAL INTEL // Dit is een uitgebreide schematische 3D-verkenner, geen exacte of op schaal gemaakte game-map. Controleer routes en extracts altijd in-game.</div>
   <div class="map-controls"><button class="secondary" id="mapReset">Camera resetten</button><button class="secondary" id="mapRotate">Automatisch draaien: uit</button><select id="mapChoice" style="max-width:210px"><option value="customs">Customs — beschikbaar</option><option disabled>Woods — binnenkort</option><option disabled>Shoreline — binnenkort</option><option disabled>Reserve — binnenkort</option><option disabled>Alle overige maps — later</option></select></div>
   <div class="map-shell"><canvas id="customs3d" aria-label="Interactieve schematische 3D Customs omgeving"></canvas><div class="map-overlay"><strong>CUSTOMS // SECTOR 01</strong><span>3D TACTICAL PREVIEW · PvE</span></div></div>
-  <div class="section-heading" style="margin-top:14px"><strong id="mapMarkerTitle">Selecteer een locatie</strong><span class="muted small">Klik op een locatie hieronder</span></div>
+  <div class="section-heading" style="margin-top:14px"><strong id="mapMarkerTitle">Selecteer een locatie</strong><span class="muted small">Klik op een marker in de 3D-kaart of hieronder</span></div>
   <div id="mapMarkerDescription" class="muted small">Kies een marker om de locatie-informatie te bekijken.</div>
-  <div class="map-marker-list" id="mapMarkerList">
-    <button class="map-marker" data-marker="0">🏭 Big Red <small>Opslagloods · westelijke sector</small></button>
-    <button class="map-marker" data-marker="1">🚂 Train Yard <small>Rangeerterrein · centrale sector</small></button>
-    <button class="map-marker" data-marker="2">🏢 Dorms <small>Woongebouwen · oostelijke sector</small></button>
-    <button class="map-marker" data-marker="3">⛽ Gas Station <small>Tankstation · zuidelijke sector</small></button>
-  </div>
+  <div class="map-marker-list" id="mapMarkerList"></div>
+  <div class="map-legend"><span>🟠 POI / gebouw</span><span>🟦 Extract-zone</span><span>🟢 Oriëntatiepunt</span><span>🔴 Gevaar / hotspot</span></div>
   <p id="mapStatus" class="status small">3D-engine wordt gestart zodra je bent ingelogd…</p>
 </section>
 <section id="quest-manager" class="panel platform-section">
@@ -653,18 +650,27 @@ $("questSearch").addEventListener("input",renderQuests);
 // ==========================================================
 let eftcMapRenderer=null,eftcMapScene=null,eftcMapCamera=null,eftcMapControls=null,eftcMapFrame=0,eftcMapAutoRotate=false;
 const customsMarkers=[
- {name:"Big Red",desc:"Grote rode opslagloods in de westelijke Customs-sector. Dit is een schematische oriëntatiemarkering, geen exacte in-game positie.",pos:[-15,2,-5]},
- {name:"Train Yard",desc:"Centraal rangeer- en spoorweggebied. Later koppelen we hier questlocaties en relevante loot-/extractie-informatie aan.",pos:[0,2,1]},
- {name:"Dorms",desc:"Woongebouwen aan de oostelijke zijde. Hier kunnen later quests, sleutels en doelmarkers worden weergegeven.",pos:[16,2,-4]},
- {name:"Gas Station",desc:"Tankstation aan de zuidelijke route. Marker is voorlopig indicatief.",pos:[7,2,15]}
+ {name:"Big Red",icon:"🏭",kind:"POI / opslag",desc:"Grote rode opslagloods in de westelijke Customs-sector. Belangrijk herkenningspunt bij de rivierzijde. Positie is indicatief.",pos:[-15,2,-5],color:0xe0a14f},
+ {name:"Crossroads",icon:"🚧",kind:"Extract-zone",desc:"Extract-herkenningspunt aan de westelijke zijde. Voorwaarden en beschikbaarheid kunnen per raid verschillen; controleer altijd je extractlijst.",pos:[-39,2,-27],color:0x73a8b5},
+ {name:"Trailer Park",icon:"🚚",kind:"Extract-zone",desc:"Zuidwestelijke sector met trailers en open terrein. Schematische oriëntatiemarkering.",pos:[-31,2,23],color:0x73a8b5},
+ {name:"Train Yard",icon:"🚂",kind:"POI / spoor",desc:"Centraal rangeer- en spoorweggebied. Later koppelen we hier questlocaties, loot en route-informatie aan.",pos:[0,2,1],color:0x9bbd6a},
+ {name:"Dorms",icon:"🏢",kind:"POI / gebouwen",desc:"Bekend wooncomplex in de oostelijke sector. Later kunnen we hier questdoelen, sleutels en relevante kamers toevoegen.",pos:[16,2,-4],color:0xd66a52},
+ {name:"New Gas",icon:"⛽",kind:"POI / tankstation",desc:"Tankstation aan de zuidelijke route. Marker is voorlopig indicatief en niet op exacte schaal.",pos:[7,2,15],color:0xe0a14f},
+ {name:"Old Gas",icon:"⛽",kind:"POI / tankstation",desc:"Oud tankstation en herkenningspunt langs de zuidelijke route. Positie is schematisch.",pos:[-5,2,29],color:0xe0a14f},
+ {name:"Stronghold",icon:"🛡️",kind:"Hotspot",desc:"Versterkt industrieel complex. Behandel dit als een gevaarlijke hotspot; de 3D-weergave toont geen actuele AI- of spelerposities.",pos:[8,2,-19],color:0xd66a52},
+ {name:"ZB-1011",icon:"🟦",kind:"Extract-zone",desc:"Extract-herkenningspunt aan de oostelijke kant. Controleer raidvoorwaarden en actieve extracts in-game.",pos:[40,2,27],color:0x73a8b5},
+ {name:"RUAF Roadblock",icon:"🟦",kind:"Extract-zone",desc:"Wegversperring als extract-herkenningspunt aan de zuidelijke/westelijke route. Beschikbaarheid kan variëren.",pos:[-23,2,34],color:0x73a8b5},
+ {name:"Warehouse 4",icon:"📦",kind:"POI / opslag",desc:"Industrieel opslaggebied bij de centrale sector. Later uit te breiden met quest- en lootmarkers.",pos:[-2,2,-28],color:0x9bbd6a},
+ {name:"Construction",icon:"🏗️",kind:"POI / bouw",desc:"Bouwterrein met zichtlijnen en industriële structuren. Schematische locatieaanduiding.",pos:[25,2,13],color:0xe0a14f}
 ];
 function selectMapMarker(index){
  const m=customsMarkers[index];if(!m)return;
  $("mapMarkerTitle").textContent=m.name;$("mapMarkerDescription").textContent=m.desc;
  document.querySelectorAll(".map-marker").forEach((el,i)=>el.classList.toggle("active",i===index));
- if(eftcMapControls&&eftcMapCamera){eftcMapControls.target.set(m.pos[0],0,m.pos[2]);eftcMapControls.update();}
+ if(eftcMapControls&&eftcMapCamera){eftcMapControls.target.set(m.pos[0],0,m.pos[2]);eftcMapCamera.position.set(m.pos[0]+18, m.pos[1]+17, m.pos[2]+22);eftcMapControls.update();}
 }
-document.querySelectorAll(".map-marker").forEach(el=>el.addEventListener("click",()=>selectMapMarker(Number(el.dataset.marker))));
+const markerList=$("mapMarkerList");
+customsMarkers.forEach((m,i)=>{const b=document.createElement("button");b.className="map-marker";b.dataset.marker=String(i);b.innerHTML=`${m.icon} ${m.name}<small>${m.kind}</small>`;b.addEventListener("click",()=>selectMapMarker(i));markerList.appendChild(b);});
 $("mapReset").addEventListener("click",()=>{if(!eftcMapCamera||!eftcMapControls)return;eftcMapCamera.position.set(34,30,38);eftcMapControls.target.set(0,0,0);eftcMapControls.update();});
 $("mapRotate").addEventListener("click",()=>{eftcMapAutoRotate=!eftcMapAutoRotate;if(eftcMapControls)eftcMapControls.autoRotate=eftcMapAutoRotate;$("mapRotate").textContent="Automatisch draaien: "+(eftcMapAutoRotate?"aan":"uit");});
 async function initCustomsMap(){
@@ -678,20 +684,41 @@ async function initCustomsMap(){
   eftcMapRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});eftcMapRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));eftcMapRenderer.shadowMap.enabled=true;
   eftcMapControls=new OrbitControls(eftcMapCamera,eftcMapRenderer.domElement);eftcMapControls.enableDamping=true;eftcMapControls.maxPolarAngle=Math.PI*.48;eftcMapControls.minDistance=12;eftcMapControls.maxDistance=95;eftcMapControls.target.set(0,0,0);
   eftcMapScene.add(new THREE.HemisphereLight(0xcfe3c8,0x263328,2));const sun=new THREE.DirectionalLight(0xffe4b8,2.1);sun.position.set(-25,45,20);sun.castShadow=true;eftcMapScene.add(sun);
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,80),new THREE.MeshStandardMaterial({color:0x344735,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;eftcMapScene.add(ground);
-  const grid=new THREE.GridHelper(100,40,0x71875b,0x53674a);grid.position.y=.04;eftcMapScene.add(grid);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(110,90),new THREE.MeshStandardMaterial({color:0x344735,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;eftcMapScene.add(ground);
+  // Subtiele terreinvlakken en tactische rasterlijnen
+  const grid=new THREE.GridHelper(110,55,0x71875b,0x53674a);grid.position.y=.045;eftcMapScene.add(grid);
   const roadMat=new THREE.MeshStandardMaterial({color:0x343b35,roughness:1});
-  function road(x,z,w,d,rot=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),roadMat);m.position.set(x,.09,z);m.rotation.y=rot;eftcMapScene.add(m);}
-  road(0,0,7,78);road(-19,0,7,65);road(18,0,7,65);road(0,-17,62,6);road(0,17,62,6);
-  const water=new THREE.Mesh(new THREE.BoxGeometry(7,.18,80),new THREE.MeshStandardMaterial({color:0x244d56,metalness:.15,roughness:.35}));water.position.set(-29,.12,0);eftcMapScene.add(water);
-  function building(x,z,w,d,h,color=0x77796c){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.9}));body.position.y=h/2+.12;body.castShadow=true;body.receiveShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.5,.35,d+.5),new THREE.MeshStandardMaterial({color:0x343b35}));roof.position.y=h+.3;g.add(roof);g.position.set(x,0,z);eftcMapScene.add(g);}
-  building(-15,-5,13,10,7,0x9a4938);building(-15,8,7,8,4,0x666d63);building(-2,1,10,7,5,0x77796d);building(4,-2,7,5,4,0x858577);building(15,-5,8,7,8,0x77776b);building(19,5,8,7,8,0x77776b);building(8,15,7,6,3,0x8c7b5b);building(-4,20,10,5,3,0x77796c);
+  function road(x,z,w,d,rot=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.14,d),roadMat);m.position.set(x,.09,z);m.rotation.y=rot;eftcMapScene.add(m);}
+  road(0,0,7,82);road(-19,0,6,72);road(18,0,6,72);road(0,-17,70,6);road(0,17,70,6);road(-28,-1,5,42,.35);road(28,1,5,43,-.35);
+  const water=new THREE.Mesh(new THREE.BoxGeometry(7,.22,90),new THREE.MeshStandardMaterial({color:0x244d56,metalness:.18,roughness:.3}));water.position.set(-47,.12,0);eftcMapScene.add(water);
+  const railMat=new THREE.MeshStandardMaterial({color:0x777d78,metalness:.65,roughness:.4});
+  for(let z=-35;z<=35;z+=2.2){const sleeper=new THREE.Mesh(new THREE.BoxGeometry(8,.16,.28),new THREE.MeshStandardMaterial({color:0x514333}));sleeper.position.set(0,.2,z);eftcMapScene.add(sleeper);}
+  [-2.4,2.4].forEach(x=>{const rail=new THREE.Mesh(new THREE.BoxGeometry(.18,.2,76),railMat);rail.position.set(x,.32,0);eftcMapScene.add(rail);});
+  const buildingMat=(color)=>new THREE.MeshStandardMaterial({color,roughness:.88});
+  function building(x,z,w,d,h,color=0x77796c,roofColor=0x343b35){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),buildingMat(color));body.position.y=h/2+.12;body.castShadow=true;body.receiveShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.5,.35,d+.5),buildingMat(roofColor));roof.position.y=h+.3;roof.castShadow=true;g.add(roof);const door=new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.5,w*.2),Math.min(2.4,h*.65),.12),buildingMat(0x252b27));door.position.set(0,Math.min(1.2,h*.32),d/2+.07);g.add(door);g.position.set(x,0,z);eftcMapScene.add(g);}
+  // Big Red / west side
+  building(-15,-5,13,10,7,0x9a4938,0x4a3028);building(-15,8,7,8,4,0x666d63);building(-24,8,5,5,3,0x77796d);
+  // Warehouses and central rail / construction zone
+  building(-2,1,10,7,5,0x77796d);building(4,-2,7,5,4,0x858577);building(-2,-28,12,8,5,0x77796c);building(9,-20,8,7,4,0x77796c);building(25,13,10,8,4,0x8c7b5b);
+  // Dorms / east sector
+  building(15,-5,8,7,8,0x77776b);building(19,5,8,7,8,0x77776b);building(27,-5,7,6,4,0x77796c);
+  // Gas stations and smaller structures
+  building(8,15,7,6,3,0x8c7b5b);building(-4,20,10,5,3,0x77796c);building(-6,29,6,5,3,0x77796c);
+  // Container stacks around industrial yards
+  const containerColors=[0x526b58,0x6b5140,0x59666c,0x7b6848];
+  for(let i=0;i<18;i++){const x=-27+(i%6)*3.2,z=-14+Math.floor(i/6)*4.2;const box=new THREE.Mesh(new THREE.BoxGeometry(2.8,2.4,3.5),buildingMat(containerColors[i%containerColors.length]));box.position.set(x,1.35,z);box.castShadow=true;eftcMapScene.add(box);}
+  // Hekwerk en lichtmasten als terrein-details
+  const fenceMat=new THREE.MeshStandardMaterial({color:0x68746a,metalness:.45,roughness:.6});
+  for(let x=-38;x<=38;x+=4){if(Math.abs(x)<24)continue;const post=new THREE.Mesh(new THREE.BoxGeometry(.16,1.8,.16),fenceMat);post.position.set(x,.9,-36);eftcMapScene.add(post);}
   const treeMat=new THREE.MeshStandardMaterial({color:0x294a30});const trunkMat=new THREE.MeshStandardMaterial({color:0x514333});
-  for(let i=0;i<38;i++){const x=((i*17)%88)-44,z=((i*29)%68)-34;if(Math.abs(x)<23&&Math.abs(z)<22)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.8,6),trunkMat);trunk.position.set(x,.9,z);eftcMapScene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.3,3.2,7),treeMat);crown.position.set(x,3,z);eftcMapScene.add(crown);}
-  customsMarkers.forEach((m,i)=>{const marker=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,2.8,16),new THREE.MeshStandardMaterial({color:[0xe0a14f,0x9bbd6a,0xd66a52,0x73a8b5][i],emissive:0x1b2416}));marker.position.set(m.pos[0],1.6,m.pos[2]);eftcMapScene.add(marker);const ring=new THREE.Mesh(new THREE.TorusGeometry(.9,.09,8,24),new THREE.MeshBasicMaterial({color:0xf0d18a}));ring.rotation.x=Math.PI/2;ring.position.set(m.pos[0],.25,m.pos[2]);eftcMapScene.add(ring);});
+  for(let i=0;i<58;i++){const x=((i*17)%104)-52,z=((i*29)%82)-41;if(Math.abs(x)<30&&Math.abs(z)<27)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.8,6),trunkMat);trunk.position.set(x,.9,z);eftcMapScene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.3,3.2,7),treeMat);crown.position.set(x,3,z);eftcMapScene.add(crown);}
+  // Markers zijn ook direct in de 3D-scene aanklikbaar
+  const markerMeshes=[];
+  customsMarkers.forEach((m,i)=>{const mat=new THREE.MeshStandardMaterial({color:m.color,emissive:m.color,emissiveIntensity:.18});const marker=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,3.2,16),mat);marker.position.set(m.pos[0],1.8,m.pos[2]);marker.userData.markerIndex=i;eftcMapScene.add(marker);markerMeshes.push(marker);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.1,8,28),new THREE.MeshBasicMaterial({color:m.color}));ring.rotation.x=Math.PI/2;ring.position.set(m.pos[0],.28,m.pos[2]);eftcMapScene.add(ring);const beacon=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),new THREE.MeshBasicMaterial({color:0xf0d18a}));beacon.position.set(m.pos[0],4,m.pos[2]);eftcMapScene.add(beacon);});
+  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();canvas.addEventListener("click",ev=>{const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,eftcMapCamera);const hit=raycaster.intersectObjects(markerMeshes,false)[0];if(hit)selectMapMarker(hit.object.userData.markerIndex);});
   const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;eftcMapCamera.aspect=w/h;eftcMapCamera.updateProjectionMatrix();eftcMapRenderer.setSize(w,h,false);};new ResizeObserver(resize).observe(canvas);resize();
   const animate=()=>{eftcMapFrame=requestAnimationFrame(animate);eftcMapControls.update();eftcMapRenderer.render(eftcMapScene,eftcMapCamera);};animate();
-  $("mapStatus").textContent="3D Customs-prototype geladen. Sleep om te draaien, scroll om te zoomen.";
+  $("mapStatus").textContent="Customs Tactical Recon geladen · sleep om te draaien, scroll om te zoomen en klik op een lichtmarker om een locatie te selecteren.";
  }catch(err){$("mapStatus").textContent="De 3D-kaart kon niet laden. Controleer je internetverbinding of browserondersteuning. Details: "+err.message;}
 }
 
