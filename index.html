@@ -62,6 +62,11 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
     <div class="notice" style="margin:0;flex:1"><strong id="collectionOwned">0</strong><div class="small">Op voorraad</div></div>
     <div class="notice warn" style="margin:0;flex:1"><strong id="collectionMissing">0</strong><div class="small">Nog verzamelen</div></div>
   </div>
+  <div style="margin:14px 0 18px">
+    <div class="topline" style="margin-bottom:4px"><strong>Totale verzamelvoortgang</strong><strong id="collectionPercent">0%</strong></div>
+    <div class="progress" style="height:14px"><span id="collectionProgressBar"></span></div>
+    <div class="muted small" id="collectionProgressText">Nog geen berekening beschikbaar.</div>
+  </div>
   <div id="collectionList" class="muted">De berekening verschijnt zodra de PvE-database geladen is.</div>
   <p class="muted small">Dit overzicht telt materialen voor de eerstvolgende upgrade van ieder station op. Je voorraad wordt alleen vergeleken; aantallen worden niet automatisch afgetrokken. Controleer vereisten altijd in-game.</p>
 </div>
@@ -227,16 +232,28 @@ function renderCollectionOverview(){
   $("collectionNeeded").textContent=String(needed);
   $("collectionOwned").textContent=String(owned);
   $("collectionMissing").textContent=String(missing);
+  const percent=needed ? Math.round(owned/needed*100) : 0;
+  $("collectionPercent").textContent=percent+"%";
+  $("collectionProgressBar").style.width=percent+"%";
+  $("collectionProgressText").textContent=needed ? `${owned} van ${needed} benodigde materialen verzameld.` : "Geen materiaalvereisten gevonden.";
   target.innerHTML="";
   if(!rows.length){target.textContent="Er zijn geen materiaalvereisten gevonden voor de eerstvolgende upgrades.";return;}
-  rows.forEach(entry=>{
-    const row=document.createElement("div");row.className="requirement";
-    const name=document.createElement("span");name.className="reqname";name.textContent=entry.name;
-    const count=document.createElement("span");count.className="reqqty";
-    count.textContent=entry.missing===0 ? `✓ ${entry.owned} / ${entry.needed} · compleet` : `${entry.owned} / ${entry.needed} · nog ${entry.missing}`;
-    if(entry.missing===0) count.style.color="var(--green)";
-    row.append(name,count);target.append(row);
-  });
+  const missingRows=rows.filter(entry=>entry.missing>0);
+  const completeRows=rows.filter(entry=>entry.missing===0);
+  function addGroup(title,entries,complete){
+    if(!entries.length)return;
+    const heading=document.createElement("h3");heading.style.margin="18px 0 4px";heading.textContent=title+" ("+entries.length+")";target.append(heading);
+    entries.forEach(entry=>{
+      const row=document.createElement("div");row.className="requirement";
+      const name=document.createElement("span");name.className="reqname";name.textContent=entry.name;
+      const count=document.createElement("span");count.className="reqqty";
+      count.textContent=complete ? `✓ ${entry.owned} / ${entry.needed} · compleet` : `${entry.owned} / ${entry.needed} · nog ${entry.missing}`;
+      if(complete) count.style.color="var(--green)";
+      row.append(name,count);target.append(row);
+    });
+  }
+  addGroup("Nog verzamelen",missingRows,false);
+  addGroup("Compleet",completeRows,true);
 }
 $("refreshCollection").onclick=renderCollectionOverview;
 
