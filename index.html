@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EFTC Dutch Crew — Hideout Manager PvE</title>
+<title>EFTC Dutch Crew — Command Center PvE</title>
 <meta name="theme-color" content="#101812">
 <style>
 :root{--bg:#0b100d;--panel:#141d17;--panel2:#1b2920;--line:#2c4032;--green:#8bc34a;--mint:#c5e1a5;--text:#edf4ed;--muted:#aab8ad;--red:#ff8a80}
@@ -25,10 +25,64 @@ input,select{background:#0c130e;border:1px solid var(--line);border-radius:9px;p
 .small{font-size:12px}.status{color:var(--mint);font-size:13px}
 footer{text-align:center;color:#718176;font-size:12px;padding:25px}
 @media(max-width:600px){main{margin:16px auto}.panel{padding:16px}.topline{align-items:flex-start}}
+
+/* ==========================================================
+   EFTC DUTCH CREW — eigen community huisstijl
+   ========================================================== */
+:root{--bg:#090e0b;--panel:#151e18;--panel2:#202b23;--line:#394b3b;--green:#a4bf68;--mint:#d2e6b0;--text:#edf4ed;--muted:#aab8ad;--orange:#d69a4c;--red:#ff8a80}
+body{background:radial-gradient(ellipse at 50% -10%,#293b2b 0%,transparent 55%),linear-gradient(135deg,#090e0b,#111b14 55%,#080c09);background-attachment:fixed}
+.eftc-header{position:relative;padding:25px 18px 22px;text-align:center;border-bottom:2px solid var(--orange);background:linear-gradient(180deg,#1b291e,#0b100d);box-shadow:0 10px 35px #0009;overflow:hidden}
+.eftc-header:before{content:"EFTC // COMMUNITY OPERATIONS";display:block;color:var(--orange);font-size:9px;font-weight:900;letter-spacing:.3em;margin-bottom:8px}
+.brand-mark{width:88px;height:98px;margin:0 auto 8px;filter:drop-shadow(0 8px 12px #000b)}.brand-mark svg{width:100%;height:100%}
+.brand{font-weight:950;letter-spacing:.16em;color:#c1d98b;font-size:clamp(25px,4vw,36px)}
+.sub{color:#c1cbbf;letter-spacing:.16em;font-size:11px;font-weight:750;margin-top:3px}
+.header-motto{margin-top:10px;color:var(--orange);font-size:11px;font-weight:950;letter-spacing:.2em}.header-motto i{font-style:normal;color:var(--green);padding:0 5px}
+.header-stamp{margin-top:7px;color:#718176;font-size:8px;letter-spacing:.22em;font-weight:800}
+main{width:min(1160px,94vw);margin:24px auto}
+.panel{background:linear-gradient(145deg,#17231b,#101812);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 35px #0006}
+.panel h2{font-size:20px;letter-spacing:.015em}
+.section-icon{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:8px;border:1px solid #718c48;border-radius:9px;color:var(--orange);background:#111a13;font-size:19px;vertical-align:middle}
+.section-kicker{display:inline-block;margin-left:8px;color:var(--orange);font-size:9px;letter-spacing:.16em;font-weight:900;vertical-align:middle}
+.command-nav{position:sticky;top:8px;z-index:20;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:9px;background:#0b100deF;border:1px solid #394b3b;border-radius:12px;box-shadow:0 8px 22px #0008;backdrop-filter:blur(10px)}
+.command-nav a{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #405440;border-radius:8px;background:#17231b;color:var(--text);text-decoration:none;font-size:12px;font-weight:850;letter-spacing:.04em;transition:.15s}
+.command-nav a:hover{border-color:var(--green);background:#243326;color:#e5f2ce}.command-nav a span{color:var(--orange);font-size:16px}
+.account-bar{border-color:#536b39}
+button,.btn{background:linear-gradient(180deg,#b3cf79,#8cae56);color:#142014;box-shadow:0 3px 10px #0003}
+button.secondary{background:#26382b;color:var(--text);border:1px solid #52664a;box-shadow:none}
+button:hover{filter:brightness(1.08)}
+.station-card{min-height:112px;background:linear-gradient(145deg,#1c2920,#101711);border:1px solid #405440;transition:border-color .15s,background .15s,transform .15s}
+.station-card:hover,.station-card.selected{border-color:var(--green);background:#243326;box-shadow:0 0 0 1px var(--green);transform:translateY(-1px)}
+.station-card strong{display:flex;align-items:center;font-size:16px;gap:2px}
+.station-icon{display:inline-grid;place-items:center;width:36px;height:36px;flex:0 0 36px;margin-right:9px;border:1px solid #607449;border-radius:9px;background:#1a271d;color:var(--orange);font-size:21px}
+.progress{background:#29372d}.progress span{background:linear-gradient(90deg,#7f9f4b,#c0d98a)}
+.notice{background:#26351f;border-color:#536b39}.warn{background:#3a2a19;border-color:#805a2e}
+.status{color:var(--mint)}
+.section-panel{scroll-margin-top:85px}
+#stationDetail{scroll-margin-top:85px;border-color:#718c48}
+footer{border-top:1px solid #26352a;margin-top:35px;color:#829184}
+@media(max-width:600px){.eftc-header{padding:20px 12px}.brand-mark{width:72px;height:80px}.sub{font-size:9px;letter-spacing:.1em}.header-motto{font-size:9px;letter-spacing:.1em}.header-stamp{font-size:7px}.command-nav{justify-content:stretch;gap:6px}.command-nav a{flex:1 1 42%;justify-content:center;padding:9px 6px;font-size:11px}.section-kicker{display:block;margin:5px 0 0 43px}.panel h2{font-size:18px}}
+
 </style>
 </head>
 <body>
-<header><div class="brand">EFTC DUTCH CREW</div><div class="sub">HIDEOUT MANAGER · PvE EDITION</div></header>
+<header class="eftc-header">
+  <div class="brand-mark" aria-label="Eigen EFTC Dutch Crew embleem">
+    <svg viewBox="0 0 160 178" role="img" aria-label="EFTC schild met Nederlandse kleuren">
+      <path d="M80 5 145 29 135 111 80 169 25 111 15 29Z" fill="#0a100c" stroke="#b6cf7b" stroke-width="5"/>
+      <path d="M80 15 133 35 125 105 80 153 35 105 27 35Z" fill="#1b2a20" stroke="#d69a4c" stroke-width="2.5"/>
+      <path d="M42 43H118" stroke="#ae3b32" stroke-width="7"/><path d="M42 53H118" stroke="#f1eee4" stroke-width="7"/><path d="M42 63H118" stroke="#315c42" stroke-width="7"/>
+      <path d="M80 70 101 82 96 111 80 126 64 111 59 82Z" fill="#0b120d" stroke="#a4bf68" stroke-width="2.5"/>
+      <path d="M65 91 70 83 80 80 90 83 95 91 91 103 80 111 69 103Z" fill="#a4bf68"/>
+      <path d="M70 91 76 89 80 93 84 89 90 91 88 99 80 104 72 99Z" fill="#18251b"/>
+      <path d="M44 132H116" stroke="#d69a4c" stroke-width="4"/>
+      <text x="80" y="147" text-anchor="middle" fill="#edf4ed" font-size="17" font-weight="900" letter-spacing="3">EFTC</text>
+    </svg>
+  </div>
+  <div class="brand">EFTC DUTCH CREW</div>
+  <div class="sub">NEDERLANDSE TARKOV COMMUNITY · PvE EDITION</div>
+  <div class="header-motto">ONE CREW <i>·</i> ONE MISSION <i>·</i> DUTCH PRIDE</div>
+  <div class="header-stamp">COMMUNITY OPERATIONS // EST. BY THE CREW</div>
+</header>
 <main>
 <section id="login" class="panel center">
 <h1>Welkom bij de Hideout</h1><p class="muted">Log in met je eigen Google-account. Je voortgang is persoonlijk.</p>
@@ -37,16 +91,22 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
 <p class="muted small">Je Google-wachtwoord wordt niet door EFTC opgeslagen.</p>
 </section>
 <section id="app" class="hidden">
-<div class="topline panel">
+<nav class="command-nav" aria-label="Hoofdnavigatie">
+  <a href="#crew-hq"><span>♟</span> Crew HQ</a>
+  <a href="#materials"><span>▤</span> Materialen</a>
+  <a href="#planner"><span>⌁</span> Upgradeplanner</a>
+  <a href="#hideout"><span>⌂</span> Hideout</a>
+</nav>
+<div class="topline panel account-bar">
 <div><div class="muted">INGELOGD ALS</div><strong id="userEmail"></strong><div class="muted" id="userNick"></div></div>
 <button class="secondary" id="logoutBtn">Uitloggen</button>
 </div>
-<div class="panel" style="margin-bottom:16px">
-<h2>Mijn profiel</h2><div class="row"><div><label for="nickname">Crew-bijnaam</label><input id="nickname" maxlength="24" placeholder="Bijv. Green Venom"></div><div style="align-self:end"><button id="saveNick">Bijnaam opslaan</button></div></div><p class="status" id="saveStatus"></p>
+<div class="panel section-panel" style="margin-bottom:16px" id="profile-panel">
+<h2><span class="section-icon">◉</span> Crew-profiel <small class="section-kicker">PERSOONLIJKE IDENTITEIT</small></h2><div class="row"><div><label for="nickname">Crew-bijnaam</label><input id="nickname" maxlength="24" placeholder="Bijv. Green Venom"></div><div style="align-self:end"><button id="saveNick">Bijnaam opslaan</button></div></div><p class="status" id="saveStatus"></p>
 </div>
 
-<div class="panel" style="margin-bottom:16px">
-  <h2>Crew-overzicht</h2>
+<div class="panel section-panel" style="margin-bottom:16px" id="crew-hq">
+  <h2><span class="section-icon">♟</span> Crew HQ <small class="section-kicker">TEAM & VOORTGANG</small></h2>
   <p class="muted">Deel vrijwillig alleen je crew-bijnaam en hideout-levels. Je e-mailadres, voorraad en persoonlijke materialen worden nooit gedeeld.</p>
   <label style="display:flex;gap:10px;align-items:center"><input id="shareCrew" type="checkbox" style="width:auto"> Mijn hideout-voortgang delen met ingelogde EFTC-crewleden</label>
   <div class="row" style="margin-top:10px"><button id="publishCrew" class="secondary">Voortgang nu bijwerken</button><button id="refreshCrew" class="secondary">Crew-overzicht vernieuwen</button></div>
@@ -54,8 +114,8 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
   <div id="crewList" class="muted small">Schakel delen in om je voortgang met de crew te tonen.</div>
 </div>
 
-<div class="panel" style="margin-bottom:16px">
-  <div class="topline"><div><h2 style="margin:0">Mijn gevonden materialen</h2><div class="muted">Jouw persoonlijke voorraad · alleen zichtbaar voor jouw account</div></div></div>
+<div class="panel section-panel" style="margin-bottom:16px" id="materials">
+  <div class="topline"><div><h2 style="margin:0"><span class="section-icon">▤</span> Logistiek & materialen <small class="section-kicker">PERSOONLIJKE VOORRAAD</small></h2><div class="muted">Jouw persoonlijke voorraad · alleen zichtbaar voor jouw account</div></div></div>
   <div class="row">
     <div><label for="inventoryName">Materiaal</label><input id="inventoryName" maxlength="80" placeholder="Bijv. Schroeven"></div>
     <div style="max-width:130px"><label for="inventoryQty">Aantal gevonden</label><input id="inventoryQty" type="number" min="0" step="1" value="1"></div>
@@ -65,8 +125,8 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
   <p class="status" id="inventoryStatus"></p>
 </div>
 
-<div class="panel" style="margin-bottom:16px">
-  <div class="topline"><div><h2 style="margin:0">Mijn verzameloverzicht</h2><div class="muted">Automatische vergelijking van je voorraad met de eerstvolgende upgrade van al je stations.</div></div><button class="secondary" id="refreshCollection">Overzicht vernieuwen</button></div>
+<div class="panel section-panel" style="margin-bottom:16px" id="collection">
+  <div class="topline"><div><h2 style="margin:0"><span class="section-icon">◈</span> Verzameloverzicht <small class="section-kicker">BENODIGDHEDEN</small></h2><div class="muted">Automatische vergelijking van je voorraad met de eerstvolgende upgrade van al je stations.</div></div><button class="secondary" id="refreshCollection">Overzicht vernieuwen</button></div>
   <div class="row" style="margin-bottom:10px">
     <div class="notice" style="margin:0;flex:1"><strong id="collectionNeeded">0</strong><div class="small">Benodigd</div></div>
     <div class="notice" style="margin:0;flex:1"><strong id="collectionOwned">0</strong><div class="small">Op voorraad</div></div>
@@ -81,8 +141,8 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
   <p class="muted small">Dit overzicht telt materialen voor de eerstvolgende upgrade van ieder station op. Je voorraad wordt alleen vergeleken; aantallen worden niet automatisch afgetrokken. Controleer vereisten altijd in-game.</p>
 </div>
 
-<div class="panel" style="margin-bottom:16px">
-  <div class="topline"><div><h2 style="margin:0">Upgradeplanner</h2><div class="muted">Per station zie je of je de materialen voor de volgende upgrade al hebt.</div></div><button class="secondary" id="refreshPlanner">Planner vernieuwen</button></div>
+<div class="panel section-panel" style="margin-bottom:16px" id="planner">
+  <div class="topline"><div><h2 style="margin:0"><span class="section-icon">⌁</span> Upgradeplanner <small class="section-kicker">OPERATIEPLANNING</small></h2><div class="muted">Per station zie je of je de materialen voor de volgende upgrade al hebt.</div></div><button class="secondary" id="refreshPlanner">Planner vernieuwen</button></div>
   <div class="row" style="margin-bottom:10px">
     <div class="notice" style="margin:0;flex:1"><strong id="plannerReady">0</strong><div class="small">Klaar voor upgrade</div></div>
     <div class="notice warn" style="margin:0;flex:1"><strong id="plannerWaiting">0</strong><div class="small">Materialen tekort</div></div>
@@ -92,14 +152,14 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
   <p class="muted small">De planner vergelijkt je voorraad per station. Dezelfde materialen kunnen dus bij meerdere stations als beschikbaar staan; ze worden niet automatisch gereserveerd of afgetrokken.</p>
 </div>
 
-<div class="panel" style="margin-bottom:16px">
-<div class="topline"><div><h2 style="margin:0">PvE Hideout-database</h2><div class="muted">Stations en vereisten uit de actuele PvE-gegevensbron.</div></div><button class="secondary" id="reloadData">Database vernieuwen</button></div>
+<div class="panel section-panel" style="margin-bottom:16px" id="hideout">
+<div class="topline"><div><h2 style="margin:0"><span class="section-icon">⌂</span> Hideout-archief <small class="section-kicker">STATIONS & VEREISTEN</small></h2><div class="muted">Stations en vereisten uit de actuele PvE-gegevensbron.</div></div><button class="secondary" id="reloadData">Database vernieuwen</button></div>
 <div id="dataStatus" class="notice">PvE-database wordt geladen…</div>
 <div class="row"><div><label for="stationSearch">Zoek station</label><input id="stationSearch" placeholder="Bijv. Generator, Medstation…"></div><div><label for="stationFilter">Filter</label><select id="stationFilter"><option value="all">Alle stations</option><option value="progress">Nog niet maximaal</option><option value="done">Volledig voltooid</option></select></div></div>
 <div id="officialStations" class="grid" style="margin-top:14px"></div>
 </div>
 <div id="stationDetail" class="panel hidden">
-<div class="topline"><div><h2 id="detailName" style="margin:0">Station</h2><div id="detailMeta" class="muted"></div></div><div style="min-width:170px"><label for="currentLevel">Mijn huidige level</label><select id="currentLevel"></select></div></div>
+<div class="topline"><div><h2 id="detailName" style="margin:0"><span class="section-icon">◆</span> Station</h2><div id="detailMeta" class="muted"></div></div><div style="min-width:170px"><label for="currentLevel">Mijn huidige level</label><select id="currentLevel"></select></div></div>
 <div class="progress"><span id="detailProgress"></span></div>
 <h3 id="nextLevelTitle">Vereisten volgende upgrade</h3>
 <div id="requirementList"></div>
@@ -109,7 +169,7 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
 <div class="notice warn small">Gegevens worden opgehaald van een externe community-API. Controleer belangrijke vereisten altijd in-game. Je afgevinkte voortgang wordt privé opgeslagen in je eigen EFTC-account.</div>
 </section>
 </main>
-<footer>Fan-made communitytool · Niet verbonden aan Battlestate Games · EFTC Dutch Crew</footer>
+<footer>EFTC DUTCH CREW · ONE CREW · ONE MISSION · DUTCH PRIDE<br>Onafhankelijke fan-made communitytool · Niet verbonden aan Battlestate Games</footer>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -388,6 +448,25 @@ function stationProgress(station){
   const current = Number(profile.hideoutProgress[station.id]?.level)||0;
   return {max,current,percent:max?Math.min(100,current/max*100):0};
 }
+function stationIcon(name){
+  const n=String(name||"").toLowerCase();
+  if(n.includes("workbench")) return "⚒";
+  if(n.includes("medstation")||n.includes("medical")) return "✚";
+  if(n.includes("nutrition")||n.includes("food")) return "♨";
+  if(n.includes("intelligence")) return "▤";
+  if(n.includes("generator")) return "ϟ";
+  if(n.includes("lavatory")) return "◈";
+  if(n.includes("stash")) return "▣";
+  if(n.includes("security")) return "⬟";
+  if(n.includes("ventilation")) return "≋";
+  if(n.includes("water")) return "滴";
+  if(n.includes("shooting")) return "◎";
+  if(n.includes("library")) return "▥";
+  if(n.includes("bitcoin")) return "₿";
+  if(n.includes("heating")) return "♨";
+  if(n.includes("air filtering")) return "≋";
+  return "◆";
+}
 function renderStations(){
   const q=$("stationSearch").value.trim().toLowerCase(), filter=$("stationFilter").value;
   $("officialStations").innerHTML="";
@@ -399,7 +478,9 @@ function renderStations(){
   visible.forEach(s=>{
     const p=stationProgress(s), card=document.createElement("button");
     card.className="station-card"+(selectedStation?.id===s.id?" selected":"");
-    const title=document.createElement("strong");title.textContent=s.name||"Onbekend station";
+    const title=document.createElement("strong");
+    const icon=document.createElement("span");icon.className="station-icon";icon.textContent=stationIcon(s.name);
+    title.textContent=s.name||"Onbekend station";title.prepend(icon);
     const meta=document.createElement("div");meta.className="muted small";meta.textContent="Level "+p.current+" / "+p.max;
     const bar=document.createElement("div");bar.className="progress";
     const fill=document.createElement("span");fill.style.width=p.percent+"%";bar.append(fill);
