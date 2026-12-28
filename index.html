@@ -73,7 +73,12 @@ footer{border-top:1px solid #26352a;margin-top:35px;color:#829184}
 .platform-nav a:first-child{border-color:var(--orange)}
 .platform-section{scroll-margin-top:95px;margin-bottom:16px}
 .map-shell{position:relative;background:#080e0b;border:1px solid #536b39;border-radius:13px;overflow:hidden;min-height:440px}
-#customs3d{display:block;width:100%;height:440px;outline:none}
+#customs3d{display:block;width:100%;height:560px;outline:none;cursor:grab}#customs3d:active{cursor:grabbing}
+.map-shell{min-height:560px;border-color:#65715a;background:radial-gradient(ellipse at 50% 40%,#29332a,#0a100c 78%);box-shadow:inset 0 0 55px #000b,0 16px 38px #0008}
+.map-overlay{z-index:2;min-width:190px;background:linear-gradient(135deg,#0b100df2,#172019e8);border-color:#78845b;box-shadow:0 6px 20px #0009;letter-spacing:.08em}.map-overlay strong{font-size:13px;color:#d4dfad}.map-overlay span{display:block;color:#aab8a1;font-size:9px;letter-spacing:.16em;margin-top:3px}
+.map-marker-list{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.map-marker{background:linear-gradient(145deg,#1b251e,#0d130f);border-color:#354538}.map-marker.active{border-color:#d5a35b;background:linear-gradient(145deg,#352b1d,#151a13)}
+.map-legend{padding:10px 12px;border:1px solid #354538;border-radius:9px;background:#0d140f;font-size:10px;letter-spacing:.04em}
+@media(max-width:700px){#customs3d{height:390px}.map-shell{min-height:390px}}
 .map-overlay{position:absolute;left:12px;top:12px;pointer-events:none;background:#0b100de8;border:1px solid #536b39;border-radius:9px;padding:9px 12px;font-size:12px}
 .map-overlay strong{display:block;color:var(--mint);letter-spacing:.08em}
 .map-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
@@ -133,8 +138,8 @@ footer{border-top:1px solid #26352a;margin-top:35px;color:#829184}
   <div class="stat-card"><span class="muted small">OPERATIESTATUS</span><strong id="platformStatus">ONLINE</strong><span class="muted small">Persoonlijke voortgang wordt opgeslagen in jouw eigen account.</span></div>
 </div>
 <section id="tactical-map" class="panel platform-section">
-  <div class="section-heading"><div><h2 style="margin:0"><span class="section-icon">⌖</span> Tactical Map <small class="section-kicker">3D FIELD INTEL</small></h2><div class="muted">Customs Tactical Recon · verken sectoren, herkenningspunten en extract-zones in 3D.</div></div><span class="badge">PvE</span></div>
-  <div class="notice warn small">TACTICAL INTEL // Dit is een uitgebreide schematische 3D-verkenner, geen exacte of op schaal gemaakte game-map. Controleer routes en extracts altijd in-game.</div>
+  <div class="section-heading"><div><h2 style="margin:0"><span class="section-icon">⌖</span> Tactical Map <small class="section-kicker">FIELD RECON // 3D</small></h2><div class="muted">CUSTOMS // FIELD RECON · industriële sectoren, spoorcorridor, terreinstructuren en tactische herkenningspunten.</div></div><span class="badge">PvE</span></div>
+  <div class="notice warn small">INTEL CLASSIFICATION: TRAINING MODEL // Gedetailleerde community-visualisatie, niet op officiële game-data of exacte schaal gebaseerd. Controleer routes, loot en extracts altijd in-game.</div>
   <div class="map-controls"><button class="secondary" id="mapReset">Camera resetten</button><button class="secondary" id="mapRotate">Automatisch draaien: uit</button><select id="mapChoice" style="max-width:210px"><option value="customs">Customs — beschikbaar</option><option disabled>Woods — binnenkort</option><option disabled>Shoreline — binnenkort</option><option disabled>Reserve — binnenkort</option><option disabled>Alle overige maps — later</option></select></div>
   <div class="map-shell"><canvas id="customs3d" aria-label="Interactieve schematische 3D Customs omgeving"></canvas><div class="map-overlay"><strong>CUSTOMS // SECTOR 01</strong><span>3D TACTICAL PREVIEW · PvE</span></div></div>
   <div class="section-heading" style="margin-top:14px"><strong id="mapMarkerTitle">Selecteer een locatie</strong><span class="muted small">Klik op een marker in de 3D-kaart of hieronder</span></div>
@@ -679,47 +684,70 @@ async function initCustomsMap(){
  try{
   const THREE=await import("https://esm.sh/three@0.161.0");
   const {OrbitControls}=await import("https://esm.sh/three@0.161.0/examples/jsm/controls/OrbitControls.js");
-  eftcMapScene=new THREE.Scene();eftcMapScene.background=new THREE.Color(0x101a13);eftcMapScene.fog=new THREE.Fog(0x101a13,65,125);
-  eftcMapCamera=new THREE.PerspectiveCamera(48,1,.1,250);eftcMapCamera.position.set(34,30,38);
-  eftcMapRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});eftcMapRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));eftcMapRenderer.shadowMap.enabled=true;
-  eftcMapControls=new OrbitControls(eftcMapCamera,eftcMapRenderer.domElement);eftcMapControls.enableDamping=true;eftcMapControls.maxPolarAngle=Math.PI*.48;eftcMapControls.minDistance=12;eftcMapControls.maxDistance=95;eftcMapControls.target.set(0,0,0);
-  eftcMapScene.add(new THREE.HemisphereLight(0xcfe3c8,0x263328,2));const sun=new THREE.DirectionalLight(0xffe4b8,2.1);sun.position.set(-25,45,20);sun.castShadow=true;eftcMapScene.add(sun);
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(110,90),new THREE.MeshStandardMaterial({color:0x344735,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;eftcMapScene.add(ground);
-  // Subtiele terreinvlakken en tactische rasterlijnen
-  const grid=new THREE.GridHelper(110,55,0x71875b,0x53674a);grid.position.y=.045;eftcMapScene.add(grid);
-  const roadMat=new THREE.MeshStandardMaterial({color:0x343b35,roughness:1});
-  function road(x,z,w,d,rot=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.14,d),roadMat);m.position.set(x,.09,z);m.rotation.y=rot;eftcMapScene.add(m);}
-  road(0,0,7,82);road(-19,0,6,72);road(18,0,6,72);road(0,-17,70,6);road(0,17,70,6);road(-28,-1,5,42,.35);road(28,1,5,43,-.35);
-  const water=new THREE.Mesh(new THREE.BoxGeometry(7,.22,90),new THREE.MeshStandardMaterial({color:0x244d56,metalness:.18,roughness:.3}));water.position.set(-47,.12,0);eftcMapScene.add(water);
-  const railMat=new THREE.MeshStandardMaterial({color:0x777d78,metalness:.65,roughness:.4});
-  for(let z=-35;z<=35;z+=2.2){const sleeper=new THREE.Mesh(new THREE.BoxGeometry(8,.16,.28),new THREE.MeshStandardMaterial({color:0x514333}));sleeper.position.set(0,.2,z);eftcMapScene.add(sleeper);}
-  [-2.4,2.4].forEach(x=>{const rail=new THREE.Mesh(new THREE.BoxGeometry(.18,.2,76),railMat);rail.position.set(x,.32,0);eftcMapScene.add(rail);});
-  const buildingMat=(color)=>new THREE.MeshStandardMaterial({color,roughness:.88});
-  function building(x,z,w,d,h,color=0x77796c,roofColor=0x343b35){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),buildingMat(color));body.position.y=h/2+.12;body.castShadow=true;body.receiveShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.5,.35,d+.5),buildingMat(roofColor));roof.position.y=h+.3;roof.castShadow=true;g.add(roof);const door=new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.5,w*.2),Math.min(2.4,h*.65),.12),buildingMat(0x252b27));door.position.set(0,Math.min(1.2,h*.32),d/2+.07);g.add(door);g.position.set(x,0,z);eftcMapScene.add(g);}
-  // Big Red / west side
-  building(-15,-5,13,10,7,0x9a4938,0x4a3028);building(-15,8,7,8,4,0x666d63);building(-24,8,5,5,3,0x77796d);
-  // Warehouses and central rail / construction zone
-  building(-2,1,10,7,5,0x77796d);building(4,-2,7,5,4,0x858577);building(-2,-28,12,8,5,0x77796c);building(9,-20,8,7,4,0x77796c);building(25,13,10,8,4,0x8c7b5b);
-  // Dorms / east sector
-  building(15,-5,8,7,8,0x77776b);building(19,5,8,7,8,0x77776b);building(27,-5,7,6,4,0x77796c);
-  // Gas stations and smaller structures
-  building(8,15,7,6,3,0x8c7b5b);building(-4,20,10,5,3,0x77796c);building(-6,29,6,5,3,0x77796c);
-  // Container stacks around industrial yards
-  const containerColors=[0x526b58,0x6b5140,0x59666c,0x7b6848];
-  for(let i=0;i<18;i++){const x=-27+(i%6)*3.2,z=-14+Math.floor(i/6)*4.2;const box=new THREE.Mesh(new THREE.BoxGeometry(2.8,2.4,3.5),buildingMat(containerColors[i%containerColors.length]));box.position.set(x,1.35,z);box.castShadow=true;eftcMapScene.add(box);}
-  // Hekwerk en lichtmasten als terrein-details
-  const fenceMat=new THREE.MeshStandardMaterial({color:0x68746a,metalness:.45,roughness:.6});
-  for(let x=-38;x<=38;x+=4){if(Math.abs(x)<24)continue;const post=new THREE.Mesh(new THREE.BoxGeometry(.16,1.8,.16),fenceMat);post.position.set(x,.9,-36);eftcMapScene.add(post);}
-  const treeMat=new THREE.MeshStandardMaterial({color:0x294a30});const trunkMat=new THREE.MeshStandardMaterial({color:0x514333});
-  for(let i=0;i<58;i++){const x=((i*17)%104)-52,z=((i*29)%82)-41;if(Math.abs(x)<30&&Math.abs(z)<27)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.8,6),trunkMat);trunk.position.set(x,.9,z);eftcMapScene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.3,3.2,7),treeMat);crown.position.set(x,3,z);eftcMapScene.add(crown);}
-  // Markers zijn ook direct in de 3D-scene aanklikbaar
-  const markerMeshes=[];
-  customsMarkers.forEach((m,i)=>{const mat=new THREE.MeshStandardMaterial({color:m.color,emissive:m.color,emissiveIntensity:.18});const marker=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,3.2,16),mat);marker.position.set(m.pos[0],1.8,m.pos[2]);marker.userData.markerIndex=i;eftcMapScene.add(marker);markerMeshes.push(marker);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.1,8,28),new THREE.MeshBasicMaterial({color:m.color}));ring.rotation.x=Math.PI/2;ring.position.set(m.pos[0],.28,m.pos[2]);eftcMapScene.add(ring);const beacon=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),new THREE.MeshBasicMaterial({color:0xf0d18a}));beacon.position.set(m.pos[0],4,m.pos[2]);eftcMapScene.add(beacon);});
-  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();canvas.addEventListener("click",ev=>{const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,eftcMapCamera);const hit=raycaster.intersectObjects(markerMeshes,false)[0];if(hit)selectMapMarker(hit.object.userData.markerIndex);});
+  eftcMapScene=new THREE.Scene();eftcMapScene.background=new THREE.Color(0x101712);eftcMapScene.fog=new THREE.FogExp2(0x101712,.0085);
+  eftcMapCamera=new THREE.PerspectiveCamera(43,1,.1,300);eftcMapCamera.position.set(54,48,57);
+  eftcMapRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});eftcMapRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));eftcMapRenderer.shadowMap.enabled=true;eftcMapRenderer.shadowMap.type=THREE.PCFSoftShadowMap;eftcMapRenderer.outputColorSpace=THREE.SRGBColorSpace;eftcMapRenderer.toneMapping=THREE.ACESFilmicToneMapping;eftcMapRenderer.toneMappingExposure=1.15;
+  eftcMapControls=new OrbitControls(eftcMapCamera,eftcMapRenderer.domElement);eftcMapControls.enableDamping=true;eftcMapControls.dampingFactor=.06;eftcMapControls.maxPolarAngle=Math.PI*.47;eftcMapControls.minDistance=13;eftcMapControls.maxDistance=115;eftcMapControls.target.set(0,0,0);
+  eftcMapScene.add(new THREE.HemisphereLight(0xc8d4c3,0x202820,1.65));const sun=new THREE.DirectionalLight(0xffe0b2,2.7);sun.position.set(-32,58,26);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;eftcMapScene.add(sun);
+  const fill=new THREE.DirectionalLight(0x9aaea4,.55);fill.position.set(35,25,-35);eftcMapScene.add(fill);
+  const mat=(color,roughness=.9,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+  // Procedural ground texture: worn grass, dirt and gravel; generated locally in the browser.
+  const texCanvas=document.createElement('canvas');texCanvas.width=512;texCanvas.height=512;const ctx=texCanvas.getContext('2d');ctx.fillStyle='#41483a';ctx.fillRect(0,0,512,512);
+  let seed=8127;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  for(let i=0;i<19000;i++){const v=rand(),x=rand()*512,y=rand()*512;ctx.fillStyle=v>.5?'rgba(130,132,91,.12)':'rgba(18,25,19,.17)';ctx.fillRect(x,y,1+rand()*3,1+rand()*3);}
+  const groundTex=new THREE.CanvasTexture(texCanvas);groundTex.wrapS=groundTex.wrapT=THREE.RepeatWrapping;groundTex.repeat.set(3,3);groundTex.colorSpace=THREE.SRGBColorSpace;
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(118,98,1,1),new THREE.MeshStandardMaterial({map:groundTex,color:0xffffff,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;eftcMapScene.add(ground);
+  // Ditch banks and river on the western edge.
+  const river=new THREE.Mesh(new THREE.PlaneGeometry(10,100),new THREE.MeshStandardMaterial({color:0x263e40,metalness:.2,roughness:.27,transparent:true,opacity:.96}));river.rotation.x=-Math.PI/2;river.position.set(-51,.02,0);eftcMapScene.add(river);
+  for(let z=-47;z<48;z+=5){const bank=new THREE.Mesh(new THREE.BoxGeometry(2,.45,4.8),mat(0x514d3a));bank.position.set(-44,.05,z);eftcMapScene.add(bank);}
+  // Road network with shoulders, asphalt and dashed centre markings.
+  const asphalt=mat(0x292f2d,1),shoulder=mat(0x666453,1),lineMat=new THREE.MeshBasicMaterial({color:0xb5a982});
+  function road(x,z,w,d,rot=0){const g=new THREE.Group();const edge=new THREE.Mesh(new THREE.BoxGeometry(w+1,.18,d+1),shoulder);edge.position.y=.015;g.add(edge);const r=new THREE.Mesh(new THREE.BoxGeometry(w,.2,d),asphalt);r.position.y=.09;g.add(r);if(w>d){for(let xx=-w/2+3;xx<w/2-2;xx+=7){const dash=new THREE.Mesh(new THREE.BoxGeometry(2,.025,.13),lineMat);dash.position.set(xx,.205,0);g.add(dash);}}else{for(let zz=-d/2+3;zz<d/2-2;zz+=7){const dash=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,2),lineMat);dash.position.set(0,.205,zz);g.add(dash);}}g.position.set(x,0,z);g.rotation.y=rot;eftcMapScene.add(g);}
+  road(-17,0,6,83);road(18,0,6,78);road(0,-17,76,6);road(0,18,76,6);road(-30,-2,5,45,.28);road(30,2,5,45,-.28);road(4,1,5,34,.04);
+  // Yard slabs and loading aprons.
+  [[-15,-5,22,18],[0,-27,30,13],[15,-5,24,23],[25,14,24,20],[-4,22,22,15]].forEach(([x,z,w,d])=>{const slab=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),mat(0x55574d));slab.position.set(x,.01,z);slab.receiveShadow=true;eftcMapScene.add(slab);});
+  // Railway: ballast bed, sleepers, rails and sidings.
+  const ballast=new THREE.Mesh(new THREE.BoxGeometry(11,.25,83),mat(0x555247));ballast.position.set(0,.13,0);eftcMapScene.add(ballast);
+  for(let z=-39;z<=39;z+=1.55){const sleeper=new THREE.Mesh(new THREE.BoxGeometry(8,.22,.38),mat(0x554331));sleeper.position.set(0,.32,z);sleeper.castShadow=true;eftcMapScene.add(sleeper);}
+  const railMat=mat(0x858b85,.32,.72);[-2.65,2.65].forEach(x=>{const rail=new THREE.Mesh(new THREE.BoxGeometry(.22,.24,82),railMat);rail.position.set(x,.52,0);eftcMapScene.add(rail);});
+  // Industrial buildings with roof panels, loading doors, windows and ventilation units.
+  const concrete=mat(0x77796e),roof=mat(0x353c38),dark=mat(0x202724),glass=new THREE.MeshStandardMaterial({color:0x34484a,metalness:.35,roughness:.35});
+  function building(x,z,w,d,h,color=0x77796e,roofColor=0x353c38,opts={}){
+   const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));body.position.y=h/2+.16;body.castShadow=true;body.receiveShadow=true;g.add(body);
+   const cap=new THREE.Mesh(new THREE.BoxGeometry(w+.55,.38,d+.55),mat(roofColor));cap.position.y=h+.36;cap.castShadow=true;g.add(cap);
+   const ridge=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.16,.45),mat(0x4b514a));ridge.position.set(0,h+.64,0);g.add(ridge);
+   const doorCount=Math.max(1,Math.floor(w/5));for(let n=0;n<doorCount;n++){const xx=(n-(doorCount-1)/2)*(w/doorCount);const door=new THREE.Mesh(new THREE.BoxGeometry(Math.min(2.4,w/doorCount*.6),Math.min(3.2,h*.7),.16),dark);door.position.set(xx,Math.min(1.7,h*.31),d/2+.1);g.add(door);const lintel=new THREE.Mesh(new THREE.BoxGeometry(Math.min(2.8,w/doorCount*.7),.18,.24),mat(0x8c8d7e));lintel.position.set(xx,Math.min(3.4,h*.72),d/2+.12);g.add(lintel);}
+   for(let xx=-w/2+1.4;xx<w/2-1;xx+=2.8){const win=new THREE.Mesh(new THREE.BoxGeometry(1,.75,.08),glass);win.position.set(xx,h*.68,d/2+.09);g.add(win);}
+   if(opts.tanks){for(let i=0;i<2;i++){const hv=new THREE.Mesh(new THREE.BoxGeometry(1.5,.75,1.2),mat(0x555d56));hv.position.set(-w*.25+i*w*.5,h+.92,0);g.add(hv);}}
+   g.position.set(x,0,z);eftcMapScene.add(g);return g;
+  }
+  // West: Big Red warehouse and surrounding freight sheds.
+  building(-15,-5,15,11,7,0x884a3b,0x49332d,{tanks:true});building(-25,8,8,7,4,0x686f66);building(-12,13,7,6,4,0x77796e);
+  // Central storage, rail depot and construction compound.
+  building(-2,-28,15,9,5,0x777a70);building(9,-21,10,8,4,0x77796d);building(-7,4,9,7,5,0x6f756c);building(8,3,8,7,4,0x77786d);
+  // East: Dorms and service buildings.
+  building(15,-6,9,8,9,0x77776c,0x3c423d);building(20,5,10,8,9,0x77776c,0x3c423d);building(29,-5,8,7,5,0x77796c);
+  // South: New Gas, Old Gas and roadside workshops.
+  building(8,15,9,7,3.5,0x857a61);building(-4,21,11,6,3.5,0x77796c);building(-7,30,7,6,3,0x6e746b);building(27,16,10,8,4,0x887d66);
+  // Rooftop tanks, vents and external pipes.
+  for(const [x,z] of [[-15,-5],[8,15],[20,5]]){const tank=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,2.1,16),mat(0x62685f,.55,.25));tank.position.set(x+2,7,z-1);tank.castShadow=true;eftcMapScene.add(tank);const top=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,.18,16),mat(0x858879));top.position.set(x+2,8.1,z-1);eftcMapScene.add(top);}
+  // Container stacks, with corrugated ribs and varied weathered paint.
+  const containerColors=[0x536b5b,0x765844,0x58666b,0x81734f,0x5d625b];
+  for(let i=0;i<22;i++){const x=-29+(i%6)*3.25,z=-14+Math.floor(i/6)*4.1,c=containerColors[i%containerColors.length];const box=new THREE.Mesh(new THREE.BoxGeometry(2.85,2.55,3.5),mat(c));box.position.set(x,1.3,z);box.castShadow=true;box.receiveShadow=true;eftcMapScene.add(box);for(let rib=-1.2;rib<=1.2;rib+=.42){const r=new THREE.Mesh(new THREE.BoxGeometry(.055,2.25,.055),mat(0x252d29));r.position.set(x+rib,1.3,z+1.78);eftcMapScene.add(r);}}
+  // Fences, concrete barriers, utility poles and industrial floodlights.
+  const fenceMat=mat(0x69736a,.65,.45);function fence(x1,z1,x2,z2){const len=Math.hypot(x2-x1,z2-z1),angle=Math.atan2(x2-x1,z2-z1);for(let t=0;t<=len;t+=3.5){const p=new THREE.Mesh(new THREE.BoxGeometry(.13,1.8,.13),fenceMat);p.position.set(x1+Math.sin(angle)*t,.9,z1+Math.cos(angle)*t);eftcMapScene.add(p);}const wire=new THREE.Mesh(new THREE.BoxGeometry(.08,.08,len),mat(0x7b8278,.5,.5));wire.position.set((x1+x2)/2,1.65,(z1+z2)/2);wire.rotation.y=angle;eftcMapScene.add(wire);}
+  fence(-39,-35,-5,-35);fence(12,-35,39,-35);fence(37,-34,37,32);
+  const poleMat=mat(0x424a43,.6,.5);for(const [x,z] of [[-33,-25],[-20,25],[13,-29],[34,23],[0,34]]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,7,8),poleMat);pole.position.set(x,3.5,z);eftcMapScene.add(pole);const arm=new THREE.Mesh(new THREE.BoxGeometry(1.8,.14,.14),poleMat);arm.position.set(x+.7,6.7,z);eftcMapScene.add(arm);const lamp=new THREE.PointLight(0xd5c49a,.45,13);lamp.position.set(x+.9,6.45,z);eftcMapScene.add(lamp);}
+  // Woodland belts and scrub around the outer playable area.
+  const treeMat=mat(0x293d2d),trunkMat=mat(0x514333);for(let i=0;i<115;i++){const x=((i*37)%112)-56,z=((i*61)%92)-46;if((Math.abs(x)<31&&Math.abs(z)<27)||x< -43)continue;const h=2.2+(i%5)*.35;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.23,h*.55,6),trunkMat);trunk.position.set(x,h*.28,z);eftcMapScene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(.9+(i%3)*.18,h,7),treeMat);crown.position.set(x,h*.75,z);crown.castShadow=true;eftcMapScene.add(crown);}
+  // Marker pylons use restrained military colours, readable without dominating the terrain.
+  const markerMeshes=[];const markerMaterials=[];
+  customsMarkers.forEach((m,i)=>{const group=new THREE.Group();const color=new THREE.Color(m.color);const base=new THREE.Mesh(new THREE.CylinderGeometry(.8,.95,.18,20),mat(0x252d28,.7,.25));base.position.y=.18;group.add(base);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,2.2,10),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.45,roughness:.45}));stem.position.y=1.35;group.add(stem);const cap=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshBasicMaterial({color}));cap.position.y=2.55;group.add(cap);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,.055,8,36),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));ring.rotation.x=Math.PI/2;ring.position.y=.28;group.add(ring);group.position.set(m.pos[0],0,m.pos[2]);group.userData.markerIndex=i;eftcMapScene.add(group);markerMeshes.push(group);markerMaterials.push(cap.material);});
+  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();canvas.addEventListener("click",ev=>{const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,eftcMapCamera);const hit=raycaster.intersectObjects(markerMeshes,true)[0];if(hit){let o=hit.object;while(o.parent&&!Number.isInteger(o.userData.markerIndex))o=o.parent;if(Number.isInteger(o.userData.markerIndex))selectMapMarker(o.userData.markerIndex);}});
   const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;eftcMapCamera.aspect=w/h;eftcMapCamera.updateProjectionMatrix();eftcMapRenderer.setSize(w,h,false);};new ResizeObserver(resize).observe(canvas);resize();
   const animate=()=>{eftcMapFrame=requestAnimationFrame(animate);eftcMapControls.update();eftcMapRenderer.render(eftcMapScene,eftcMapCamera);};animate();
-  $("mapStatus").textContent="Customs Tactical Recon geladen · sleep om te draaien, scroll om te zoomen en klik op een lichtmarker om een locatie te selecteren.";
- }catch(err){$("mapStatus").textContent="De 3D-kaart kon niet laden. Controleer je internetverbinding of browserondersteuning. Details: "+err.message;}
+  $("mapStatus").textContent="FIELD MODEL ONLINE // Sleep om te draaien · scroll om in/uit te zoomen · klik op een marker voor intel.";
+ }catch(err){$("mapStatus").textContent="3D-kaart niet geladen. Controleer internetverbinding of browserondersteuning. Details: "+err.message;}
 }
 
 </script>
