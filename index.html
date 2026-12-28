@@ -1,448 +1,115 @@
-
 <!doctype html>
 <html lang="nl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EFTC Dutch Crew — Tactical Hideout Command</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EFTC Dutch Crew — Hideout Manager PvE</title>
 <meta name="theme-color" content="#101812">
-
 <style>
-:root{
-  --bg:#090e0b;
-  --panel:#151e18;
-  --panel2:#202b23;
-  --line:#394b3b;
-  --green:#a4bf68;
-  --mint:#d2e6b0;
-  --text:#edf4ed;
-  --muted:#aab8ad;
-  --red:#ff8a80;
-  --orange:#d69a4c;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:
-    radial-gradient(ellipse at 50% -10%,#293b2b 0%,transparent 55%),
-    linear-gradient(135deg,#090e0b,#111b14 55%,#080c09);
-  background-attachment:fixed;
-  color:var(--text);
-  font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif;
-  min-height:100vh;
-}
-header{
-  padding:30px 18px 24px;
-  text-align:center;
-  border-bottom:2px solid #718c48;
-  background:linear-gradient(180deg,#1b291e,#0b100d);
-  box-shadow:0 10px 35px #0009;
-}
-header:before{
-  content:"EFTC // TACTICAL OPERATIONS CENTER";
-  display:block;
-  color:var(--orange);
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:.3em;
-  margin-bottom:10px;
-}
-.brand{
-  font-weight:950;
-  letter-spacing:.16em;
-  color:#c1d98b;
-  font-size:clamp(25px,5vw,42px);
-  text-shadow:0 3px 18px #8bc34a33;
-}
-.sub{
-  color:#aebca8;
-  letter-spacing:.24em;
-  font-size:11px;
-  font-weight:750;
-  margin-top:5px;
-}
-main{width:min(1250px,94vw);margin:28px auto}
-.panel{
-  background:linear-gradient(145deg,#19241c,#101712);
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:22px;
-  box-shadow:0 12px 32px #0007;
-  position:relative;
-}
-.panel h1,.panel h2,.panel h3{color:#d6e5c4}
-.panel h2{
-  margin-top:0;
-  padding-bottom:11px;
-  border-bottom:1px solid #354638;
-  letter-spacing:.025em;
-}
-.center{text-align:center}
-.muted{color:var(--muted)}
-button,.btn{
-  border:1px solid #c1d98b;
-  border-radius:7px;
-  padding:12px 17px;
-  font-weight:850;
-  cursor:pointer;
-  background:linear-gradient(180deg,#b0ca75,#829f4c);
-  color:#10170e;
-  font-size:14px;
-  transition:.18s ease;
-}
-button:hover,.btn:hover{
-  filter:brightness(1.12);
-  transform:translateY(-1px);
-  box-shadow:0 5px 16px #8bc34a30;
-}
-button.secondary{
-  background:linear-gradient(180deg,#29372d,#1a251e);
-  color:var(--text);
-  border:1px solid #52664e;
-}
-button:disabled{opacity:.55;cursor:not-allowed}
-.google{
-  background:#fff;
-  color:#202124;
-  display:inline-flex;
-  align-items:center;
-  gap:10px;
-  border:1px solid #ddd;
-}
-.google img{width:20px;height:20px}
-input,select{
-  background:#090f0b;
-  border:1px solid #405440;
-  border-radius:7px;
-  padding:11px 12px;
-  color:var(--text);
-  font:inherit;
-  width:100%;
-}
-input:focus,select:focus{
-  outline:1px solid var(--green);
-  border-color:var(--green);
-  box-shadow:0 0 0 3px #8bc34a20;
-}
-label{
-  display:block;
-  color:#b7c6ae;
-  font-size:13px;
-  font-weight:650;
-  margin:12px 0 5px;
-}
-.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
-.topline{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-bottom:18px;
-}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-  gap:14px;
-}
-.station,.upgrade-card{
-  background:linear-gradient(145deg,#1a261e,#101712);
-  border:1px solid #3b503d;
-  border-radius:10px;
-  padding:17px;
-  box-shadow:0 5px 15px #0004;
-}
-.station h3,.upgrade-card h3{margin:0 0 5px}
-.station small{color:var(--muted)}
-.progress{
-  height:9px;
-  background:#080e0a;
-  border:1px solid #344535;
-  border-radius:3px;
-  overflow:hidden;
-  margin:12px 0;
-}
-.progress span{
-  display:block;
-  height:100%;
-  background:linear-gradient(90deg,#718e43,#c0d982);
-  width:0;
-  box-shadow:0 0 10px #a0bd6244;
-}
-.item{
-  display:flex;
-  gap:10px;
-  align-items:center;
-  padding:10px 0;
-  border-bottom:1px solid #26352a;
-}
-.item:last-child{border:0}
-.item input[type=checkbox]{
-  width:18px;height:18px;accent-color:var(--green)
-}
-.item label{margin:0;color:var(--text);flex:1}
-.qty{width:90px;flex:0 0 90px}
-.hidden{display:none!important}
-.notice{
-  padding:12px;
-  border-radius:8px;
-  background:#263522;
-  border:1px solid #617b43;
-  color:#e3f3d0;
-  margin:12px 0;
-}
-.warn{
-  background:#38291b;
-  border-color:#936637;
-  color:#ffe0b5;
-}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.tabs button.active{background:var(--green);color:#142014}
-.tabs button:not(.active){
-  background:#26382b;color:var(--text);border:1px solid var(--line)
-}
-.station-card{
-  cursor:pointer;
-  text-align:left;
-  width:100%;
-  background:linear-gradient(145deg,#1c2920,#101711);
-  color:var(--text);
-  border:1px solid #405440;
-  padding:15px;
-  border-radius:9px;
-}
-.station-card.selected,.station-card:hover{
-  border-color:var(--green);
-  background:#243326;
-  box-shadow:0 0 0 1px var(--green);
-}
-.upgrade-card.ready{
-  border-color:#8cae56;
-  box-shadow:inset 3px 0 #8cae56;
-}
-.upgrade-card h3{margin:0 0 5px}
-.upgrade-card .upgrade-items{margin-top:10px}
-.upgrade-card .upgrade-item{
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  padding:5px 0;
-  border-bottom:1px solid #26352a;
-}
-.upgrade-card .upgrade-item:last-child{border:0}
-.requirement{
-  display:flex;
-  gap:10px;
-  align-items:center;
-  border-bottom:1px solid #26352a;
-  padding:10px 0;
-}
-.requirement:last-child{border:0}
-.requirement input{
-  width:19px;height:19px;flex:0 0 19px;accent-color:var(--green)
-}
-.requirement .reqname{flex:1}
-.requirement .reqqty{
-  color:var(--mint);
-  white-space:nowrap;
-  font-weight:750;
-}
-.small{font-size:12px}
-.status{color:#c6df98;font-size:13px;font-weight:700}
-footer{
-  text-align:center;
-  color:#829184;
-  font-size:11px;
-  padding:26px;
-  border-top:1px solid #2e4032;
-  background:#090e0b;
-  letter-spacing:.08em;
-}
-@media(max-width:600px){
-  header{padding:25px 12px 20px}
-  main{width:96vw;margin:16px auto}
-  .panel{padding:16px}
-  .topline{align-items:flex-start}
-  .row{gap:9px}
-  button{padding:11px 13px}
-}
+:root{--bg:#0b100d;--panel:#141d17;--panel2:#1b2920;--line:#2c4032;--green:#8bc34a;--mint:#c5e1a5;--text:#edf4ed;--muted:#aab8ad;--red:#ff8a80}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2b20 0,#0b100d 55%);color:var(--text);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{padding:24px 18px 14px;text-align:center;border-bottom:1px solid var(--line);background:#0b100dcc}
+.brand{font-weight:900;letter-spacing:.13em;color:var(--green);font-size:clamp(22px,4vw,34px)}.sub{color:var(--muted);letter-spacing:.18em;font-size:12px}
+main{width:min(1100px,94vw);margin:28px auto}.panel{background:linear-gradient(145deg,#17231b,#101812);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 35px #0005}
+.center{text-align:center}.muted{color:var(--muted)}button,.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:750;cursor:pointer;background:var(--green);color:#142014;font-size:15px}button.secondary{background:#26382b;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.55;cursor:not-allowed}
+.google{background:#fff;color:#202124;display:inline-flex;align-items:center;gap:10px}.google img{width:20px;height:20px}
+input,select{background:#0c130e;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--text);font:inherit;width:100%}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.station{background:#101812;border:1px solid var(--line);border-radius:13px;padding:16px}.station h3{margin:0 0 5px}.station small{color:var(--muted)}
+.progress{height:8px;background:#29372d;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--green);width:0}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #26352a}.item:last-child{border:0}.item input[type=checkbox]{width:18px;height:18px;accent-color:var(--green)}.item label{margin:0;color:var(--text);flex:1}.qty{width:90px;flex:0 0 90px}
+.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#26351f;border:1px solid #536b39;color:#e3f3d0;margin:12px 0}.warn{background:#3a2a19;border-color:#805a2e;color:#ffe0b5}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button.active{background:var(--green);color:#142014}.tabs button:not(.active){background:#26382b;color:var(--text);border:1px solid var(--line)}
+.station-card{cursor:pointer;text-align:left;width:100%;background:#101812;color:var(--text);border:1px solid var(--line);padding:15px;border-radius:13px}.station-card.selected{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.upgrade-card{background:#101812;border:1px solid var(--line);border-radius:13px;padding:15px}.upgrade-card.ready{border-color:#668d3d}.upgrade-card h3{margin:0 0 5px}.upgrade-card .upgrade-items{margin-top:10px}.upgrade-card .upgrade-item{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #26352a}.upgrade-card .upgrade-item:last-child{border:0}
+.requirement{display:flex;gap:10px;align-items:center;border-bottom:1px solid #26352a;padding:10px 0}.requirement:last-child{border:0}.requirement input{width:19px;height:19px;flex:0 0 19px;accent-color:var(--green)}.requirement .reqname{flex:1}.requirement .reqqty{color:var(--mint);white-space:nowrap;font-weight:700}
+.small{font-size:12px}.status{color:var(--mint);font-size:13px}
+footer{text-align:center;color:#718176;font-size:12px;padding:25px}
+@media(max-width:600px){main{margin:16px auto}.panel{padding:16px}.topline{align-items:flex-start}}
 </style>
 </head>
-
 <body>
-<header>
-  <div class="brand">EFTC DUTCH CREW</div>
-  <div class="sub">TACTICAL HIDEOUT COMMAND · PvE EDITION</div>
-</header>
-
+<header><div class="brand">EFTC DUTCH CREW</div><div class="sub">HIDEOUT MANAGER · PvE EDITION</div></header>
 <main>
 <section id="login" class="panel center">
-<h1>Welkom bij de Hideout</h1>
-<p class="muted">Log in met je eigen Google-account. Je voortgang is persoonlijk.</p>
+<h1>Welkom bij de Hideout</h1><p class="muted">Log in met je eigen Google-account. Je voortgang is persoonlijk.</p>
 <div id="configWarning" class="notice warn hidden">Firebase-configuratie ontbreekt. Neem contact op met de beheerder.</div>
 <button id="loginBtn" class="google"><img alt="" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"> Inloggen met Google</button>
 <p class="muted small">Je Google-wachtwoord wordt niet door EFTC opgeslagen.</p>
 </section>
-
 <section id="app" class="hidden">
 <div class="topline panel">
-<div>
-<div class="muted">INGELOGD ALS</div>
-<strong id="userEmail"></strong>
-<div class="muted" id="userNick"></div>
-</div>
+<div><div class="muted">INGELOGD ALS</div><strong id="userEmail"></strong><div class="muted" id="userNick"></div></div>
 <button class="secondary" id="logoutBtn">Uitloggen</button>
 </div>
-
 <div class="panel" style="margin-bottom:16px">
-<h2>Mijn profiel</h2>
-<div class="row">
-<div>
-<label for="nickname">Crew-bijnaam</label>
-<input id="nickname" maxlength="24" placeholder="Bijv. Green Venom">
-</div>
-<div style="align-self:end">
-<button id="saveNick">Bijnaam opslaan</button>
-</div>
-</div>
-<p class="status" id="saveStatus"></p>
+<h2>Mijn profiel</h2><div class="row"><div><label for="nickname">Crew-bijnaam</label><input id="nickname" maxlength="24" placeholder="Bijv. Green Venom"></div><div style="align-self:end"><button id="saveNick">Bijnaam opslaan</button></div></div><p class="status" id="saveStatus"></p>
 </div>
 
 <div class="panel" style="margin-bottom:16px">
-<h2>Crew-overzicht</h2>
-<p class="muted">Deel vrijwillig alleen je crew-bijnaam en hideout-levels. Je e-mailadres, voorraad en persoonlijke materialen worden nooit gedeeld.</p>
-<label style="display:flex;gap:10px;align-items:center">
-<input id="shareCrew" type="checkbox" style="width:auto">
-Mijn hideout-voortgang delen met ingelogde EFTC-crewleden
-</label>
-<div class="row" style="margin-top:10px">
-<button id="publishCrew" class="secondary">Voortgang nu bijwerken</button>
-<button id="refreshCrew" class="secondary">Crew-overzicht vernieuwen</button>
-</div>
-<p class="status" id="crewStatus">Delen staat uit.</p>
-<div id="crewList" class="muted small">Schakel delen in om je voortgang met de crew te tonen.</div>
+  <h2>Crew-overzicht</h2>
+  <p class="muted">Deel vrijwillig alleen je crew-bijnaam en hideout-levels. Je e-mailadres, voorraad en persoonlijke materialen worden nooit gedeeld.</p>
+  <label style="display:flex;gap:10px;align-items:center"><input id="shareCrew" type="checkbox" style="width:auto"> Mijn hideout-voortgang delen met ingelogde EFTC-crewleden</label>
+  <div class="row" style="margin-top:10px"><button id="publishCrew" class="secondary">Voortgang nu bijwerken</button><button id="refreshCrew" class="secondary">Crew-overzicht vernieuwen</button></div>
+  <p class="status" id="crewStatus">Delen staat uit.</p>
+  <div id="crewList" class="muted small">Schakel delen in om je voortgang met de crew te tonen.</div>
 </div>
 
 <div class="panel" style="margin-bottom:16px">
-<div class="topline">
-<div>
-<h2 style="margin:0">Mijn gevonden materialen</h2>
-<div class="muted">Jouw persoonlijke voorraad · alleen zichtbaar voor jouw account</div>
-</div>
-</div>
-<div class="row">
-<div>
-<label for="inventoryName">Materiaal</label>
-<input id="inventoryName" maxlength="80" placeholder="Bijv. Schroeven">
-</div>
-<div style="max-width:130px">
-<label for="inventoryQty">Aantal gevonden</label>
-<input id="inventoryQty" type="number" min="0" step="1" value="1">
-</div>
-<div style="align-self:end;flex:0 0 auto">
-<button id="addInventory">Voorraad opslaan</button>
-</div>
-</div>
-<div id="inventoryList" style="margin-top:12px"></div>
-<p class="status" id="inventoryStatus"></p>
+  <div class="topline"><div><h2 style="margin:0">Mijn gevonden materialen</h2><div class="muted">Jouw persoonlijke voorraad · alleen zichtbaar voor jouw account</div></div></div>
+  <div class="row">
+    <div><label for="inventoryName">Materiaal</label><input id="inventoryName" maxlength="80" placeholder="Bijv. Schroeven"></div>
+    <div style="max-width:130px"><label for="inventoryQty">Aantal gevonden</label><input id="inventoryQty" type="number" min="0" step="1" value="1"></div>
+    <div style="align-self:end;flex:0 0 auto"><button id="addInventory">Voorraad opslaan</button></div>
+  </div>
+  <div id="inventoryList" style="margin-top:12px"></div>
+  <p class="status" id="inventoryStatus"></p>
 </div>
 
 <div class="panel" style="margin-bottom:16px">
-<div class="topline">
-<div>
-<h2 style="margin:0">Mijn verzameloverzicht</h2>
-<div class="muted">Automatische vergelijking van je voorraad met de eerstvolgende upgrade van al je stations.</div>
-</div>
-<button class="secondary" id="refreshCollection">Overzicht vernieuwen</button>
-</div>
-<div class="row" style="margin-bottom:10px">
-<div class="notice" style="margin:0;flex:1"><strong id="collectionNeeded">0</strong><div class="small">Benodigd</div></div>
-<div class="notice" style="margin:0;flex:1"><strong id="collectionOwned">0</strong><div class="small">Op voorraad</div></div>
-<div class="notice warn" style="margin:0;flex:1"><strong id="collectionMissing">0</strong><div class="small">Nog verzamelen</div></div>
-</div>
-<div style="margin:14px 0 18px">
-<div class="topline" style="margin-bottom:4px">
-<strong>Totale verzamelvoortgang</strong>
-<strong id="collectionPercent">0%</strong>
-</div>
-<div class="progress" style="height:14px"><span id="collectionProgressBar"></span></div>
-<div class="muted small" id="collectionProgressText">Nog geen berekening beschikbaar.</div>
-</div>
-<div id="collectionList" class="muted">De berekening verschijnt zodra de PvE-database geladen is.</div>
-<p class="muted small">Dit overzicht telt materialen voor de eerstvolgende upgrade van ieder station op. Je voorraad wordt alleen vergeleken; aantallen worden niet automatisch afgetrokken. Controleer vereisten altijd in-game.</p>
+  <div class="topline"><div><h2 style="margin:0">Mijn verzameloverzicht</h2><div class="muted">Automatische vergelijking van je voorraad met de eerstvolgende upgrade van al je stations.</div></div><button class="secondary" id="refreshCollection">Overzicht vernieuwen</button></div>
+  <div class="row" style="margin-bottom:10px">
+    <div class="notice" style="margin:0;flex:1"><strong id="collectionNeeded">0</strong><div class="small">Benodigd</div></div>
+    <div class="notice" style="margin:0;flex:1"><strong id="collectionOwned">0</strong><div class="small">Op voorraad</div></div>
+    <div class="notice warn" style="margin:0;flex:1"><strong id="collectionMissing">0</strong><div class="small">Nog verzamelen</div></div>
+  </div>
+  <div style="margin:14px 0 18px">
+    <div class="topline" style="margin-bottom:4px"><strong>Totale verzamelvoortgang</strong><strong id="collectionPercent">0%</strong></div>
+    <div class="progress" style="height:14px"><span id="collectionProgressBar"></span></div>
+    <div class="muted small" id="collectionProgressText">Nog geen berekening beschikbaar.</div>
+  </div>
+  <div id="collectionList" class="muted">De berekening verschijnt zodra de PvE-database geladen is.</div>
+  <p class="muted small">Dit overzicht telt materialen voor de eerstvolgende upgrade van ieder station op. Je voorraad wordt alleen vergeleken; aantallen worden niet automatisch afgetrokken. Controleer vereisten altijd in-game.</p>
 </div>
 
 <div class="panel" style="margin-bottom:16px">
-<div class="topline">
-<div>
-<h2 style="margin:0">Upgradeplanner</h2>
-<div class="muted">Per station zie je of je de materialen voor de volgende upgrade al hebt.</div>
-</div>
-<button class="secondary" id="refreshPlanner">Planner vernieuwen</button>
-</div>
-<div class="row" style="margin-bottom:10px">
-<div class="notice" style="margin:0;flex:1"><strong id="plannerReady">0</strong><div class="small">Klaar voor upgrade</div></div>
-<div class="notice warn" style="margin:0;flex:1"><strong id="plannerWaiting">0</strong><div class="small">Materialen tekort</div></div>
-<div class="notice" style="margin:0;flex:1"><strong id="plannerMax">0</strong><div class="small">Maximaal level</div></div>
-</div>
-<div id="upgradePlanner" class="grid"><div class="muted">De planner verschijnt zodra de PvE-database geladen is.</div></div>
-<p class="muted small">De planner vergelijkt je voorraad per station. Dezelfde materialen kunnen dus bij meerdere stations als beschikbaar staan; ze worden niet automatisch gereserveerd of afgetrokken.</p>
+  <div class="topline"><div><h2 style="margin:0">Upgradeplanner</h2><div class="muted">Per station zie je of je de materialen voor de volgende upgrade al hebt.</div></div><button class="secondary" id="refreshPlanner">Planner vernieuwen</button></div>
+  <div class="row" style="margin-bottom:10px">
+    <div class="notice" style="margin:0;flex:1"><strong id="plannerReady">0</strong><div class="small">Klaar voor upgrade</div></div>
+    <div class="notice warn" style="margin:0;flex:1"><strong id="plannerWaiting">0</strong><div class="small">Materialen tekort</div></div>
+    <div class="notice" style="margin:0;flex:1"><strong id="plannerMax">0</strong><div class="small">Maximaal level</div></div>
+  </div>
+  <div id="upgradePlanner" class="grid"><div class="muted">De planner verschijnt zodra de PvE-database geladen is.</div></div>
+  <p class="muted small">De planner vergelijkt je voorraad per station. Dezelfde materialen kunnen dus bij meerdere stations als beschikbaar staan; ze worden niet automatisch gereserveerd of afgetrokken.</p>
 </div>
 
 <div class="panel" style="margin-bottom:16px">
-<div class="topline">
-<div>
-<h2 style="margin:0">PvE Hideout-database</h2>
-<div class="muted">Stations en vereisten uit de actuele PvE-gegevensbron.</div>
-</div>
-<button class="secondary" id="reloadData">Database vernieuwen</button>
-</div>
+<div class="topline"><div><h2 style="margin:0">PvE Hideout-database</h2><div class="muted">Stations en vereisten uit de actuele PvE-gegevensbron.</div></div><button class="secondary" id="reloadData">Database vernieuwen</button></div>
 <div id="dataStatus" class="notice">PvE-database wordt geladen…</div>
-<div class="row">
-<div>
-<label for="stationSearch">Zoek station</label>
-<input id="stationSearch" placeholder="Bijv. Generator, Medstation…">
-</div>
-<div>
-<label for="stationFilter">Filter</label>
-<select id="stationFilter">
-<option value="all">Alle stations</option>
-<option value="progress">Nog niet maximaal</option>
-<option value="done">Volledig voltooid</option>
-</select>
-</div>
-</div>
+<div class="row"><div><label for="stationSearch">Zoek station</label><input id="stationSearch" placeholder="Bijv. Generator, Medstation…"></div><div><label for="stationFilter">Filter</label><select id="stationFilter"><option value="all">Alle stations</option><option value="progress">Nog niet maximaal</option><option value="done">Volledig voltooid</option></select></div></div>
 <div id="officialStations" class="grid" style="margin-top:14px"></div>
 </div>
-
 <div id="stationDetail" class="panel hidden">
-<div class="topline">
-<div>
-<h2 id="detailName" style="margin:0">Station</h2>
-<div id="detailMeta" class="muted"></div>
-</div>
-<div style="min-width:170px">
-<label for="currentLevel">Mijn huidige level</label>
-<select id="currentLevel"></select>
-</div>
-</div>
+<div class="topline"><div><h2 id="detailName" style="margin:0">Station</h2><div id="detailMeta" class="muted"></div></div><div style="min-width:170px"><label for="currentLevel">Mijn huidige level</label><select id="currentLevel"></select></div></div>
 <div class="progress"><span id="detailProgress"></span></div>
 <h3 id="nextLevelTitle">Vereisten volgende upgrade</h3>
 <div id="requirementList"></div>
 <div id="otherRequirements" class="muted small" style="margin-top:12px"></div>
 <p class="status" id="detailSaveStatus"></p>
 </div>
-
 <div class="notice warn small">Gegevens worden opgehaald van een externe community-API. Controleer belangrijke vereisten altijd in-game. Je afgevinkte voortgang wordt privé opgeslagen in je eigen EFTC-account.</div>
 </section>
 </main>
-
-<footer>
-EFTC DUTCH CREW · TACTICAL HIDEOUT COMMAND<br>
-Fan-made communitytool · Niet verbonden aan Battlestate Games
-</footer>
-
+<footer>Fan-made communitytool · Niet verbonden aan Battlestate Games · EFTC Dutch Crew</footer>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -457,62 +124,37 @@ const firebaseConfig = {
   appId: "1:443322728833:web:5caa835c19e4f08982a880",
   measurementId: "G-N7NDPND3Y3"
 };
-
 const $ = id => document.getElementById(id);
 let auth, db, currentUser;
 let profile = {nickname:"",stations:[],hideoutProgress:{},inventory:{}};
 let stations = [], selectedStation = null;
 const API_URL = "https://api.tarkov-stammtisch.de/api/hideout?game=pve&lang=en";
-
 const app = initializeApp(firebaseConfig);
-auth = getAuth(app);
-db = getFirestore(app);
+auth = getAuth(app); db = getFirestore(app);
 
 onAuthStateChanged(auth, async user => {
   currentUser = user;
   $("login").classList.toggle("hidden",!!user);
   $("app").classList.toggle("hidden",!user);
   if (!user) return;
-
   $("userEmail").textContent = user.email || "Google-account";
-
   try {
     const snap = await getDoc(doc(db,"users",user.uid));
-    profile = snap.exists() ? snap.data() : {
-      nickname:user.displayName || "",
-      stations:[],
-      hideoutProgress:{},
-      inventory:{}
-    };
-
-    profile.stations ||= [];
-    profile.hideoutProgress ||= {};
-    profile.inventory ||= {};
-
+    profile = snap.exists() ? snap.data() : {nickname:user.displayName || "",stations:[],hideoutProgress:{},inventory:{}};
+    profile.stations ||= []; profile.hideoutProgress ||= {}; profile.inventory ||= {};
     renderInventory();
     $("nickname").value = profile.nickname || "";
-    $("shareCrew").checked = !!profile.shareCrew;
     renderNick();
-
     await loadDatabase();
     renderCollectionOverview();
     renderUpgradePlanner();
-
     if(profile.shareCrew) await publishCrewProgress(false);
     await loadCrewOverview();
   } catch(e) {
     $("dataStatus").textContent = "Je profiel kon niet worden geladen: " + e.message;
   }
 });
-
-$("loginBtn").onclick = async () => {
-  try {
-    await signInWithPopup(auth,new GoogleAuthProvider());
-  } catch(e) {
-    alert("Inloggen lukte niet: "+e.message);
-  }
-};
-
+$("loginBtn").onclick = async () => { try { await signInWithPopup(auth,new GoogleAuthProvider()); } catch(e) { alert("Inloggen lukte niet: "+e.message); } };
 $("logoutBtn").onclick = () => signOut(auth);
 
 async function saveProfile(message="Opgeslagen in jouw persoonlijke account.") {
@@ -523,73 +165,27 @@ async function saveProfile(message="Opgeslagen in jouw persoonlijke account.") {
 }
 
 function renderInventory(){
-  const list=$("inventoryList");
-  list.innerHTML="";
+  const list=$("inventoryList"); list.innerHTML="";
   const entries=Object.entries(profile.inventory||{}).sort((a,b)=>a[0].localeCompare(b[0],"nl"));
-
-  if(!entries.length){
-    list.textContent="Je voorraad is nog leeg. Voeg hierboven je eerste gevonden materiaal toe.";
-    return;
-  }
-
+  if(!entries.length){list.textContent="Je voorraad is nog leeg. Voeg hierboven je eerste gevonden materiaal toe.";return;}
   entries.forEach(([name,qty])=>{
-    const row=document.createElement("div");
-    row.className="requirement";
-
-    const title=document.createElement("span");
-    title.className="reqname";
-    title.textContent=name;
-
-    const count=document.createElement("input");
-    count.type="number";
-    count.min="0";
-    count.step="1";
-    count.value=String(qty);
-    count.setAttribute("aria-label","Aantal "+name);
-    count.style.maxWidth="100px";
-
-    count.onchange=async()=>{
-      const n=Math.max(0,Math.floor(Number(count.value)||0));
-      if(n===0) delete profile.inventory[name];
-      else profile.inventory[name]=n;
-      await saveProfile("Voorraad opgeslagen in jouw persoonlijke account.");
-      renderInventory();
-      renderCollectionOverview();
-      renderUpgradePlanner();
-    };
-
-    const del=document.createElement("button");
-    del.className="secondary";
-    del.textContent="Verwijder";
-    del.onclick=async()=>{
-      delete profile.inventory[name];
-      await saveProfile("Materiaal verwijderd uit jouw persoonlijke voorraad.");
-      renderInventory();
-      renderCollectionOverview();
-      renderUpgradePlanner();
-    };
-
-    row.append(title,count,del);
-    list.append(row);
+    const row=document.createElement("div");row.className="requirement";
+    const title=document.createElement("span");title.className="reqname";title.textContent=name;
+    const count=document.createElement("input");count.type="number";count.min="0";count.step="1";count.value=String(qty);count.setAttribute("aria-label","Aantal "+name);count.style.maxWidth="100px";
+    count.onchange=async()=>{const n=Math.max(0,Math.floor(Number(count.value)||0));if(n===0)delete profile.inventory[name];else profile.inventory[name]=n;await saveProfile("Voorraad opgeslagen in jouw persoonlijke account.");renderInventory();renderCollectionOverview();renderUpgradePlanner();};
+    const del=document.createElement("button");del.className="secondary";del.textContent="Verwijder";del.onclick=async()=>{delete profile.inventory[name];await saveProfile("Materiaal verwijderd uit jouw persoonlijke voorraad.");renderInventory();renderCollectionOverview();renderUpgradePlanner();};
+    row.append(title,count,del);list.append(row);
   });
 }
-
 $("addInventory").onclick=async()=>{
   const name=$("inventoryName").value.trim();
   const qty=Math.max(0,Math.floor(Number($("inventoryQty").value)||0));
-
   if(!name){alert("Vul eerst de naam van het materiaal in.");return;}
   if(qty===0){alert("Vul een aantal van minimaal 1 in.");return;}
-
-  const existing=Object.keys(profile.inventory||{}).find(
-    k=>k.toLocaleLowerCase("nl")===name.toLocaleLowerCase("nl")
-  );
+  const existing=Object.keys(profile.inventory||{}).find(k=>k.toLocaleLowerCase("nl")===name.toLocaleLowerCase("nl"));
   const key=existing||name;
-
   profile.inventory[key]=(Number(profile.inventory[key])||0)+qty;
-  $("inventoryName").value="";
-  $("inventoryQty").value="1";
-
+  $("inventoryName").value="";$("inventoryQty").value="1";
   await saveProfile("Voorraad opgeslagen in jouw persoonlijke account.");
   renderInventory();
   renderCollectionOverview();
@@ -598,122 +194,60 @@ $("addInventory").onclick=async()=>{
 
 async function publishCrewProgress(showMessage=true){
   if(!currentUser) return;
-
   if(!profile.shareCrew){
-    try {
-      await deleteDoc(doc(db,"crewPublic",currentUser.uid));
-    } catch(e) {
-      $("crewStatus").textContent="Delen kon niet worden uitgezet: "+e.message;
-      return;
-    }
+    try { await deleteDoc(doc(db,"crewPublic",currentUser.uid)); }
+    catch(e){ $("crewStatus").textContent="Delen kon niet worden uitgezet: "+e.message; return; }
     $("crewStatus").textContent="Je voortgang wordt niet meer gedeeld met de crew.";
     await loadCrewOverview();
     return;
   }
-
-  if(!stations.length){
-    $("crewStatus").textContent="De PvE-database wordt nog geladen. Probeer zo meteen opnieuw.";
-    return;
-  }
-
+  if(!stations.length){ $("crewStatus").textContent="De PvE-database wordt nog geladen. Probeer zo meteen opnieuw."; return; }
   const summary=stations.map(station=>{
     const p=stationProgress(station);
-    return {
-      id:String(station.id),
-      name:String(station.name||"Station"),
-      level:p.current,
-      max:p.max
-    };
+    return {id:String(station.id),name:String(station.name||"Station"),level:p.current,max:p.max};
   });
-
   const completed=summary.filter(x=>x.max>0 && x.level>=x.max).length;
-
-  const payload={
-    nickname:(profile.nickname||currentUser.displayName||"EFTC-lid").slice(0,24),
-    completed,
-    total:summary.length,
-    stations:summary,
-    updatedAt:new Date().toISOString()
-  };
-
+  const payload={nickname:(profile.nickname||currentUser.displayName||"EFTC-lid").slice(0,24),completed,total:summary.length,stations:summary,updatedAt:new Date().toISOString()};
   try {
     await setDoc(doc(db,"crewPublic",currentUser.uid),payload);
     if(showMessage) $("crewStatus").textContent="Je hideout-voortgang is gedeeld. Je voorraad blijft privé.";
     await loadCrewOverview();
-  } catch(e) {
+  } catch(e){
     $("crewStatus").textContent="Delen lukte niet. Controleer de Firestore-regels voor crewPublic: "+e.message;
   }
 }
-
 async function loadCrewOverview(){
   const target=$("crewList");
   if(!currentUser) return;
-
   try {
     const snap=await getDocs(collection(db,"crewPublic"));
-    const members=snap.docs.map(d=>({uid:d.id,...d.data()}))
-      .sort((a,b)=>(b.completed||0)-(a.completed||0));
-
+    const members=snap.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(b.completed||0)-(a.completed||0));
     target.innerHTML="";
-
-    if(!members.length){
-      target.textContent="Nog geen crewleden delen hun voortgang.";
-      return;
-    }
-
+    if(!members.length){target.textContent="Nog geen crewleden delen hun voortgang.";return;}
     members.forEach(member=>{
-      const card=document.createElement("div");
-      card.className="upgrade-card";
-      card.style.marginTop="9px";
-
-      const title=document.createElement("strong");
-      title.textContent=member.nickname||"EFTC-lid";
-
-      const meta=document.createElement("div");
-      meta.className="muted small";
-      meta.textContent=(member.completed||0)+" / "+(member.total||0)+" stations maximaal";
-
-      const bar=document.createElement("div");
-      bar.className="progress";
-
-      const fill=document.createElement("span");
-      fill.style.width=(member.total?Math.min(100,(member.completed||0)/member.total*100):0)+"%";
-      bar.append(fill);
-
-      const details=document.createElement("div");
-      details.className="muted small";
-      details.textContent=(member.stations||[])
-        .map(st=>st.name+" "+st.level+"/"+st.max).join(" · ");
-
-      card.append(title,meta,bar,details);
-      target.append(card);
+      const card=document.createElement("div");card.className="upgrade-card";card.style.marginTop="9px";
+      const title=document.createElement("strong");title.textContent=member.nickname||"EFTC-lid";
+      const meta=document.createElement("div");meta.className="muted small";meta.textContent=(member.completed||0)+" / "+(member.total||0)+" stations maximaal";
+      const bar=document.createElement("div");bar.className="progress";
+      const fill=document.createElement("span");fill.style.width=(member.total?Math.min(100,(member.completed||0)/member.total*100):0)+"%";bar.append(fill);
+      const details=document.createElement("div");details.className="muted small";
+      details.textContent=(member.stations||[]).map(st=>st.name+" "+st.level+"/"+st.max).join(" · ");
+      card.append(title,meta,bar,details);target.append(card);
     });
-  } catch(e) {
-    target.textContent="Crew-overzicht kon niet worden geladen. Controleer de Firestore-regels voor crewPublic.";
-  }
+  } catch(e){ target.textContent="Crew-overzicht kon niet worden geladen. Controleer de Firestore-regels voor crewPublic."; }
 }
-
 $("shareCrew").onchange=async()=>{
   profile.shareCrew=$("shareCrew").checked;
   await saveProfile();
   await publishCrewProgress();
 };
-
 $("publishCrew").onclick=()=>publishCrewProgress();
 $("refreshCrew").onclick=loadCrewOverview;
 
 function renderNick(){
-  $("userNick").textContent = profile.nickname
-    ? "Crew-bijnaam: "+profile.nickname
-    : "Stel hierboven je crew-bijnaam in.";
+  $("userNick").textContent = profile.nickname ? "Crew-bijnaam: "+profile.nickname : "Stel hierboven je crew-bijnaam in.";
 }
-
-$("saveNick").onclick = async()=>{
-  profile.nickname=$("nickname").value.trim();
-  await saveProfile();
-  renderNick();
-  if(profile.shareCrew) await publishCrewProgress();
-};
+$("saveNick").onclick = async()=>{profile.nickname=$("nickname").value.trim();await saveProfile();renderNick();if(profile.shareCrew) await publishCrewProgress();};
 
 function unwrap(payload) {
   if (Array.isArray(payload)) return payload;
@@ -721,245 +255,131 @@ function unwrap(payload) {
   if (payload && Array.isArray(payload.stations)) return payload.stations;
   return [];
 }
-
 async function loadDatabase(){
   $("dataStatus").textContent = "PvE-hideoutgegevens worden opgehaald…";
   $("officialStations").innerHTML = "";
-
   try {
     const response = await fetch(API_URL,{cache:"no-store"});
     if(!response.ok) throw new Error("De gegevensbron antwoordde met HTTP "+response.status);
-
     const json = await response.json();
     stations = unwrap(json);
-
     if(!stations.length) throw new Error("De API gaf geen stations terug in het verwachte formaat.");
-
     $("dataStatus").textContent = stations.length+" PvE-hideoutstations geladen. Kies een station om de upgradevereisten te bekijken.";
-
     renderStations();
     renderCollectionOverview();
     renderUpgradePlanner();
-
     if(selectedStation && !stations.some(s=>s.id===selectedStation.id)) selectedStation=null;
     if(selectedStation) showStation(selectedStation.id);
-    if(profile.shareCrew) await publishCrewProgress(false);
   } catch(e) {
     $("dataStatus").textContent = "De PvE-database kon niet worden geladen: "+e.message+". Probeer later opnieuw of controleer de API.";
   }
 }
-
 $("reloadData").onclick = loadDatabase;
 $("stationSearch").oninput = renderStations;
 $("stationFilter").onchange = renderStations;
 
+
 function normalizeMaterialName(name){
   return String(name||"").trim().toLocaleLowerCase("nl");
 }
-
 function renderCollectionOverview(){
   const target=$("collectionList");
   if(!target) return;
-
-  if(!stations.length){
-    target.textContent="De PvE-database is nog niet beschikbaar.";
-    return;
-  }
-
+  if(!stations.length){target.textContent="De PvE-database is nog niet beschikbaar.";return;}
   const totals=new Map();
-
   stations.forEach(station=>{
     const current=Number(profile.hideoutProgress[station.id]?.level)||0;
     const next=(station.levels||[]).find(level=>Number(level.level)===current+1);
     if(!next) return;
-
     (next.itemRequirements||[]).forEach(req=>{
-      const item=reqItem(req);
-      const key=normalizeMaterialName(item.name);
+      const item=reqItem(req), key=normalizeMaterialName(item.name);
       if(!key) return;
-
       const entry=totals.get(key)||{name:item.name,needed:0};
       entry.needed += Math.max(0,Number(item.count)||0);
       totals.set(key,entry);
     });
   });
-
   const rows=[...totals.values()].map(entry=>{
-    const inventoryKey=Object.keys(profile.inventory||{}).find(
-      name=>normalizeMaterialName(name)===normalizeMaterialName(entry.name)
-    );
+    const inventoryKey=Object.keys(profile.inventory||{}).find(name=>normalizeMaterialName(name)===normalizeMaterialName(entry.name));
     const owned=inventoryKey ? Math.max(0,Number(profile.inventory[inventoryKey])||0) : 0;
     return {...entry,owned,missing:Math.max(0,entry.needed-owned)};
   }).sort((a,b)=>b.missing-a.missing || a.name.localeCompare(b.name,"nl"));
-
   const needed=rows.reduce((sum,row)=>sum+row.needed,0);
   const owned=rows.reduce((sum,row)=>sum+Math.min(row.owned,row.needed),0);
   const missing=rows.reduce((sum,row)=>sum+row.missing,0);
-
   $("collectionNeeded").textContent=String(needed);
   $("collectionOwned").textContent=String(owned);
   $("collectionMissing").textContent=String(missing);
-
   const percent=needed ? Math.round(owned/needed*100) : 0;
   $("collectionPercent").textContent=percent+"%";
   $("collectionProgressBar").style.width=percent+"%";
-  $("collectionProgressText").textContent=needed
-    ? `${owned} van ${needed} benodigde materialen verzameld.`
-    : "Geen materiaalvereisten gevonden.";
-
+  $("collectionProgressText").textContent=needed ? `${owned} van ${needed} benodigde materialen verzameld.` : "Geen materiaalvereisten gevonden.";
   target.innerHTML="";
-
-  if(!rows.length){
-    target.textContent="Er zijn geen materiaalvereisten gevonden voor de eerstvolgende upgrades.";
-    return;
-  }
-
+  if(!rows.length){target.textContent="Er zijn geen materiaalvereisten gevonden voor de eerstvolgende upgrades.";return;}
   const missingRows=rows.filter(entry=>entry.missing>0);
   const completeRows=rows.filter(entry=>entry.missing===0);
-
   function addGroup(title,entries,complete){
     if(!entries.length)return;
-
-    const heading=document.createElement("h3");
-    heading.style.margin="18px 0 4px";
-    heading.textContent=title+" ("+entries.length+")";
-    target.append(heading);
-
+    const heading=document.createElement("h3");heading.style.margin="18px 0 4px";heading.textContent=title+" ("+entries.length+")";target.append(heading);
     entries.forEach(entry=>{
-      const row=document.createElement("div");
-      row.className="requirement";
-
-      const name=document.createElement("span");
-      name.className="reqname";
-      name.textContent=entry.name;
-
-      const count=document.createElement("span");
-      count.className="reqqty";
-      count.textContent=complete
-        ? `✓ ${entry.owned} / ${entry.needed} · compleet`
-        : `${entry.owned} / ${entry.needed} · nog ${entry.missing}`;
-
+      const row=document.createElement("div");row.className="requirement";
+      const name=document.createElement("span");name.className="reqname";name.textContent=entry.name;
+      const count=document.createElement("span");count.className="reqqty";
+      count.textContent=complete ? `✓ ${entry.owned} / ${entry.needed} · compleet` : `${entry.owned} / ${entry.needed} · nog ${entry.missing}`;
       if(complete) count.style.color="var(--green)";
-
-      row.append(name,count);
-      target.append(row);
+      row.append(name,count);target.append(row);
     });
   }
-
   addGroup("Nog verzamelen",missingRows,false);
   addGroup("Compleet",completeRows,true);
 }
-
 function renderUpgradePlanner(){
   const target=$("upgradePlanner");
   if(!target) return;
-
-  if(!stations.length){
-    target.textContent="De PvE-database is nog niet beschikbaar.";
-    return;
-  }
-
+  if(!stations.length){target.textContent="De PvE-database is nog niet beschikbaar.";return;}
   const cards=[];
   let ready=0, waiting=0, maxed=0;
-
   stations.forEach(station=>{
     const progress=stationProgress(station);
-
     if(progress.current>=progress.max){maxed++;return;}
-
     const next=(station.levels||[]).find(level=>Number(level.level)===progress.current+1);
     if(!next) return;
-
     const requirements=(next.itemRequirements||[]).map(req=>{
       const item=reqItem(req);
-      const key=Object.keys(profile.inventory||{}).find(
-        name=>normalizeMaterialName(name)===normalizeMaterialName(item.name)
-      );
+      const key=Object.keys(profile.inventory||{}).find(name=>normalizeMaterialName(name)===normalizeMaterialName(item.name));
       const owned=key ? Math.max(0,Number(profile.inventory[key])||0) : 0;
       return {...item,owned,missing:Math.max(0,item.count-owned)};
     });
-
     const missing=requirements.reduce((sum,item)=>sum+item.missing,0);
     const isReady=missing===0;
-
-    if(isReady) ready++;
-    else waiting++;
-
+    if(isReady) ready++; else waiting++;
     cards.push({station,next,requirements,isReady,missing});
   });
-
   $("plannerReady").textContent=String(ready);
   $("plannerWaiting").textContent=String(waiting);
   $("plannerMax").textContent=String(maxed);
-
   target.innerHTML="";
-
-  if(!cards.length){
-    target.textContent="Alle stations zijn maximaal of er zijn geen volgende upgrades beschikbaar.";
-    return;
-  }
-
-  cards.sort((a,b)=>
-    (a.isReady===b.isReady
-      ? a.station.name.localeCompare(b.station.name,"nl")
-      : (a.isReady?-1:1))
-  );
-
+  if(!cards.length){target.textContent="Alle stations zijn maximaal of er zijn geen volgende upgrades beschikbaar.";return;}
+  cards.sort((a,b)=>(a.isReady===b.isReady? a.station.name.localeCompare(b.station.name,"nl") : (a.isReady?-1:1)));
   cards.forEach(card=>{
-    const el=document.createElement("div");
-    el.className="upgrade-card"+(card.isReady?" ready":"");
-
-    const heading=document.createElement("h3");
-    heading.textContent=card.station.name||"Onbekend station";
-
-    const meta=document.createElement("div");
-    meta.className="muted small";
-    meta.textContent="Volgende upgrade: level "+(card.next.level??"?");
-
-    const status=document.createElement("div");
-    status.className=card.isReady?"status":"muted small";
-    status.style.marginTop="7px";
-    status.textContent=card.isReady
-      ? "✓ Alle materialen aanwezig"
-      : "Nog "+card.missing+" materiaal/item(s) nodig";
-
-    const list=document.createElement("div");
-    list.className="upgrade-items";
-
-    if(!card.requirements.length){
-      const none=document.createElement("div");
-      none.className="muted small";
-      none.textContent="Geen materiaalvereisten vermeld.";
-      list.append(none);
-    }
-
+    const el=document.createElement("div");el.className="upgrade-card"+(card.isReady?" ready":"");
+    const heading=document.createElement("h3");heading.textContent=card.station.name||"Onbekend station";
+    const meta=document.createElement("div");meta.className="muted small";meta.textContent="Volgende upgrade: level "+(card.next.level??"?");
+    const status=document.createElement("div");status.className=card.isReady?"status":"muted small";status.style.marginTop="7px";status.textContent=card.isReady?"✓ Alle materialen aanwezig":"Nog "+card.missing+" materiaal/item(s) nodig";
+    const list=document.createElement("div");list.className="upgrade-items";
+    if(!card.requirements.length){const none=document.createElement("div");none.className="muted small";none.textContent="Geen materiaalvereisten vermeld.";list.append(none);}
     card.requirements.forEach(item=>{
-      const line=document.createElement("div");
-      line.className="upgrade-item small";
-
-      const name=document.createElement("span");
-      name.textContent=item.name;
-
-      const qty=document.createElement("strong");
-      qty.textContent=item.owned+" / "+item.count+
-        (item.missing?" · tekort "+item.missing:" · ✓");
-
-      line.append(name,qty);
-      list.append(line);
+      const line=document.createElement("div");line.className="upgrade-item small";
+      const name=document.createElement("span");name.textContent=item.name;
+      const qty=document.createElement("strong");qty.textContent=item.owned+" / "+item.count+(item.missing?" · tekort "+item.missing:" · ✓");
+      line.append(name,qty);list.append(line);
     });
-
-    const open=document.createElement("button");
-    open.className="secondary";
-    open.style.marginTop="12px";
-    open.textContent="Bekijk station";
-    open.onclick=()=>showStation(card.station.id);
-
-    el.append(heading,meta,status,list,open);
-    target.append(el);
+    const open=document.createElement("button");open.className="secondary";open.style.marginTop="12px";open.textContent="Bekijk station";open.onclick=()=>showStation(card.station.id);
+    el.append(heading,meta,status,list,open);target.append(el);
   });
 }
-
 $("refreshPlanner").onclick=renderUpgradePlanner;
+
 $("refreshCollection").onclick=renderCollectionOverview;
 
 function stationProgress(station){
@@ -968,170 +388,80 @@ function stationProgress(station){
   const current = Number(profile.hideoutProgress[station.id]?.level)||0;
   return {max,current,percent:max?Math.min(100,current/max*100):0};
 }
-
 function renderStations(){
-  const q=$("stationSearch").value.trim().toLowerCase();
-  const filter=$("stationFilter").value;
-
+  const q=$("stationSearch").value.trim().toLowerCase(), filter=$("stationFilter").value;
   $("officialStations").innerHTML="";
-
   const visible=stations.filter(s=>{
     const p=stationProgress(s);
     return (s.name||"").toLowerCase().includes(q) &&
       (filter==="all" || (filter==="done" ? p.current>=p.max : p.current<p.max));
   });
-
   visible.forEach(s=>{
-    const p=stationProgress(s);
-    const card=document.createElement("button");
+    const p=stationProgress(s), card=document.createElement("button");
     card.className="station-card"+(selectedStation?.id===s.id?" selected":"");
-
-    const title=document.createElement("strong");
-    title.textContent=s.name||"Onbekend station";
-
-    const meta=document.createElement("div");
-    meta.className="muted small";
-    meta.textContent="Level "+p.current+" / "+p.max;
-
-    const bar=document.createElement("div");
-    bar.className="progress";
-
-    const fill=document.createElement("span");
-    fill.style.width=p.percent+"%";
-    bar.append(fill);
-
-    card.append(title,meta,bar);
-    card.onclick=()=>showStation(s.id);
+    const title=document.createElement("strong");title.textContent=s.name||"Onbekend station";
+    const meta=document.createElement("div");meta.className="muted small";meta.textContent="Level "+p.current+" / "+p.max;
+    const bar=document.createElement("div");bar.className="progress";
+    const fill=document.createElement("span");fill.style.width=p.percent+"%";bar.append(fill);
+    card.append(title,meta,bar);card.onclick=()=>showStation(s.id);
     $("officialStations").append(card);
   });
-
-  if(!visible.length){
-    $("officialStations").textContent="Geen stations gevonden voor deze zoekopdracht.";
-  }
+  if(!visible.length) $("officialStations").textContent="Geen stations gevonden voor deze zoekopdracht.";
 }
-
 function reqItem(req){
   const item=req.item||req;
   const name=item.name||item.shortName||"Onbekend item";
   const count=Number(req.count??req.quantity??1);
   return {id:item.id||name,name,count};
 }
-
 function showStation(id){
-  const s=stations.find(x=>x.id===id);
-  if(!s)return;
-
+  const s=stations.find(x=>x.id===id); if(!s)return;
   selectedStation=s;
   $("stationDetail").classList.remove("hidden");
   $("detailName").textContent=s.name||"Hideout station";
-
-  const p=stationProgress(s);
-  const levels=(s.levels||[]).slice().sort((a,b)=>(a.level||0)-(b.level||0));
-
+  const p=stationProgress(s), levels=(s.levels||[]).slice().sort((a,b)=>(a.level||0)-(b.level||0));
   $("detailMeta").textContent="Maximaal level: "+p.max+" · Jouw voortgang: "+p.current+"/"+p.max;
-
-  const select=$("currentLevel");
-  select.innerHTML="";
-
-  for(let n=0;n<=p.max;n++){
-    const opt=document.createElement("option");
-    opt.value=String(n);
-    opt.textContent="Level "+n;
-    select.append(opt);
-  }
-
+  const select=$("currentLevel");select.innerHTML="";
+  for(let n=0;n<=p.max;n++){const opt=document.createElement("option");opt.value=String(n);opt.textContent="Level "+n;select.append(opt);}
   select.value=String(Math.min(p.current,p.max));
   $("detailProgress").style.width=p.percent+"%";
-
   renderRequirements(s);
   renderStations();
   $("stationDetail").scrollIntoView({behavior:"smooth",block:"start"});
 }
-
 $("currentLevel").onchange=async()=>{
   if(!selectedStation)return;
-
   profile.hideoutProgress[selectedStation.id] ||= {};
   profile.hideoutProgress[selectedStation.id].level=Number($("currentLevel").value)||0;
-
   await saveProfile();
   showStation(selectedStation.id);
   renderCollectionOverview();
   renderUpgradePlanner();
-
   if(profile.shareCrew) await publishCrewProgress(false);
 };
-
 function renderRequirements(s){
   const current=Number(profile.hideoutProgress[s.id]?.level)||0;
   const next=(s.levels||[]).find(l=>Number(l.level)===current+1);
-  const list=$("requirementList");
-
-  list.innerHTML="";
-  $("nextLevelTitle").textContent=next
-    ? "Benodigd voor level "+(current+1)
-    : "Geen volgende upgrade";
-
-  if(!next){
-    list.textContent="Dit station staat op het maximale level.";
-    $("otherRequirements").textContent="";
-    return;
-  }
-
+  const list=$("requirementList");list.innerHTML="";
+  $("nextLevelTitle").textContent=next?"Benodigd voor level "+(current+1):"Geen volgende upgrade";
+  if(!next){list.textContent="Dit station staat op het maximale level."; $("otherRequirements").textContent="";return;}
   const requirements=next.itemRequirements||[];
-
-  if(!requirements.length){
-    list.textContent="Geen materiaalvereisten vermeld voor deze upgrade.";
-  }
-
+  if(!requirements.length) list.textContent="Geen materiaalvereisten vermeld voor deze upgrade.";
   requirements.forEach(req=>{
-    const item=reqItem(req);
-    const key=s.id+"_"+next.level+"_"+item.id;
+    const item=reqItem(req), key=s.id+"_"+next.level+"_"+item.id;
     const checked=!!profile.hideoutProgress[key];
-
-    const row=document.createElement("div");
-    row.className="requirement";
-
-    const cb=document.createElement("input");
-    cb.type="checkbox";
-    cb.checked=checked;
-
-    cb.onchange=async()=>{
-      if(cb.checked) profile.hideoutProgress[key]=true;
-      else delete profile.hideoutProgress[key];
-      await saveProfile();
-    };
-
-    const name=document.createElement("span");
-    name.className="reqname";
-    name.textContent=item.name;
-
-    const qty=document.createElement("span");
-    qty.className="reqqty";
-    qty.textContent="× "+item.count;
-
-    row.append(cb,name,qty);
-    list.append(row);
+    const row=document.createElement("div");row.className="requirement";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=checked;
+    cb.onchange=async()=>{if(cb.checked)profile.hideoutProgress[key]=true;else delete profile.hideoutProgress[key];await saveProfile();};
+    const name=document.createElement("span");name.className="reqname";name.textContent=item.name;
+    const qty=document.createElement("span");qty.className="reqqty";qty.textContent="× "+item.count;
+    row.append(cb,name,qty);list.append(row);
   });
-
   const extras=[];
-
-  (next.stationLevelRequirements||[]).forEach(r=>
-    extras.push((r.station?.name||r.stationName||"Ander station")+" level "+(r.level??r.stationLevel??""))
-  );
-
-  (next.skillRequirements||[]).forEach(r=>
-    extras.push((r.name||r.skill?.name||"Skill")+" level "+(r.level??r.value??""))
-  );
-
-  (next.traderRequirements||[]).forEach(r=>
-    extras.push((r.trader?.name||r.traderName||"Trader")+" level "+(r.level??r.loyaltyLevel??""))
-  );
-
-  $("otherRequirements").textContent=extras.length
-    ? "Overige voorwaarden: "+extras.join(" · ")
-    : "";
+  (next.stationLevelRequirements||[]).forEach(r=>extras.push((r.station?.name||r.stationName||"Ander station")+" level "+(r.level??r.stationLevel??"")));
+  (next.skillRequirements||[]).forEach(r=>extras.push((r.name||r.skill?.name||"Skill")+" level "+(r.level??r.value??"")));
+  (next.traderRequirements||[]).forEach(r=>extras.push((r.trader?.name||r.traderName||"Trader")+" level "+(r.level??r.loyaltyLevel??"")));
+  $("otherRequirements").textContent=extras.length?"Overige voorwaarden: "+extras.join(" · "):"";
 }
 </script>
-</body>
-</html>
+</body></html>
