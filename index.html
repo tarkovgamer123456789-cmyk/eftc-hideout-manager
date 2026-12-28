@@ -9,15 +9,19 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2b20 0,#0b100d 55%);color:var(--text);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
 header{padding:24px 18px 14px;text-align:center;border-bottom:1px solid var(--line);background:#0b100dcc}
 .brand{font-weight:900;letter-spacing:.13em;color:var(--green);font-size:clamp(22px,4vw,34px)}.sub{color:var(--muted);letter-spacing:.18em;font-size:12px}
-main{width:min(1050px,94vw);margin:28px auto}.panel{background:linear-gradient(145deg,#17231b,#101812);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 35px #0005}
+main{width:min(1100px,94vw);margin:28px auto}.panel{background:linear-gradient(145deg,#17231b,#101812);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 35px #0005}
 .center{text-align:center}.muted{color:var(--muted)}button,.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:750;cursor:pointer;background:var(--green);color:#142014;font-size:15px}button.secondary{background:#26382b;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.55;cursor:not-allowed}
 .google{background:#fff;color:#202124;display:inline-flex;align-items:center;gap:10px}.google img{width:20px;height:20px}
-input{background:#0c130e;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--text);font:inherit;width:100%}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}
+input,select{background:#0c130e;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--text);font:inherit;width:100%}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.station{background:#101812;border:1px solid var(--line);border-radius:13px;padding:16px}.station h3{margin:0 0 5px}.station small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.station{background:#101812;border:1px solid var(--line);border-radius:13px;padding:16px}.station h3{margin:0 0 5px}.station small{color:var(--muted)}
 .progress{height:8px;background:#29372d;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--green);width:0}
-.item{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #26352a}.item:last-child{border:0}.item input[type=checkbox]{width:18px;height:18px;accent-color:var(--green)}.item label{margin:0;color:var(--text);flex:1}.qty{width:78px}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #26352a}.item:last-child{border:0}.item input[type=checkbox]{width:18px;height:18px;accent-color:var(--green)}.item label{margin:0;color:var(--text);flex:1}.qty{width:90px;flex:0 0 90px}
 .hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#26351f;border:1px solid #536b39;color:#e3f3d0;margin:12px 0}.warn{background:#3a2a19;border-color:#805a2e;color:#ffe0b5}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button.active{background:var(--green);color:#142014}.tabs button:not(.active){background:#26382b;color:var(--text);border:1px solid var(--line)}
+.station-card{cursor:pointer;text-align:left;width:100%;background:#101812;color:var(--text);border:1px solid var(--line);padding:15px;border-radius:13px}.station-card.selected{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.requirement{display:flex;gap:10px;align-items:center;border-bottom:1px solid #26352a;padding:10px 0}.requirement:last-child{border:0}.requirement input{width:19px;height:19px;flex:0 0 19px;accent-color:var(--green)}.requirement .reqname{flex:1}.requirement .reqqty{color:var(--mint);white-space:nowrap;font-weight:700}
+.small{font-size:12px}.status{color:var(--mint);font-size:13px}
 footer{text-align:center;color:#718176;font-size:12px;padding:25px}
 @media(max-width:600px){main{margin:16px auto}.panel{padding:16px}.topline{align-items:flex-start}}
 </style>
@@ -25,16 +29,11 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
 <body>
 <header><div class="brand">EFTC DUTCH CREW</div><div class="sub">HIDEOUT MANAGER · PvE EDITION</div></header>
 <main>
-<section id="setup" class="panel hidden">
-<h2>Firebase instellen</h2><p>Vul eerst de configuratie van jullie Firebase-project in. Daarna werkt Google-inloggen en wordt ieders voortgang privé opgeslagen.</p>
-<div class="notice warn">Deze eerste bouwversie is klaar als basis, maar kan nog niet met Google inloggen totdat de Firebase-configuratie is ingevuld.</div>
-<p class="muted">Open <code>index.html</code> en vervang de waarden in <code>firebaseConfig</code>. De stappen staan in README-NL.txt.</p>
-</section>
 <section id="login" class="panel center">
 <h1>Welkom bij de Hideout</h1><p class="muted">Log in met je eigen Google-account. Je voortgang is persoonlijk.</p>
-<div id="configWarning" class="notice warn hidden">Firebase is nog niet ingesteld. Volg de stappen in README-NL.txt om Google-inloggen te activeren.</div>
+<div id="configWarning" class="notice warn hidden">Firebase-configuratie ontbreekt. Neem contact op met de beheerder.</div>
 <button id="loginBtn" class="google"><img alt="" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"> Inloggen met Google</button>
-<p class="muted" style="font-size:12px">Je Google-wachtwoord wordt niet door EFTC opgeslagen.</p>
+<p class="muted small">Je Google-wachtwoord wordt niet door EFTC opgeslagen.</p>
 </section>
 <section id="app" class="hidden">
 <div class="topline panel">
@@ -42,18 +41,23 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
 <button class="secondary" id="logoutBtn">Uitloggen</button>
 </div>
 <div class="panel" style="margin-bottom:16px">
-<h2>Mijn profiel</h2><div class="row"><div><label for="nickname">Crew-bijnaam</label><input id="nickname" maxlength="24" placeholder="Bijv. Green Venom"></div><div style="align-self:end"><button id="saveNick">Bijnaam opslaan</button></div></div><p class="muted" id="saveStatus"></p>
+<h2>Mijn profiel</h2><div class="row"><div><label for="nickname">Crew-bijnaam</label><input id="nickname" maxlength="24" placeholder="Bijv. Green Venom"></div><div style="align-self:end"><button id="saveNick">Bijnaam opslaan</button></div></div><p class="status" id="saveStatus"></p>
 </div>
 <div class="panel" style="margin-bottom:16px">
-<div class="topline"><div><h2 style="margin:0">Mijn Hideout</h2><div class="muted">Jouw persoonlijke PvE-voortgang</div></div><button class="secondary" id="addStation">+ Eigen station</button></div>
-<div id="stationList" class="grid"></div>
+<div class="topline"><div><h2 style="margin:0">PvE Hideout-database</h2><div class="muted">Stations en vereisten uit de actuele PvE-gegevensbron.</div></div><button class="secondary" id="reloadData">Database vernieuwen</button></div>
+<div id="dataStatus" class="notice">PvE-database wordt geladen…</div>
+<div class="row"><div><label for="stationSearch">Zoek station</label><input id="stationSearch" placeholder="Bijv. Generator, Medstation…"></div><div><label for="stationFilter">Filter</label><select id="stationFilter"><option value="all">Alle stations</option><option value="progress">Nog niet maximaal</option><option value="done">Volledig voltooid</option></select></div></div>
+<div id="officialStations" class="grid" style="margin-top:14px"></div>
 </div>
-<div class="panel">
-<h2>Items voor geselecteerd station</h2><div class="muted" id="selectedStation">Selecteer een station om items te beheren.</div>
-<div id="itemsList"></div>
-<div class="row" style="margin-top:12px"><input id="newItem" placeholder="Nieuw item (bijv. Schroeven)"><input id="newQty" class="qty" type="number" min="1" value="1" aria-label="Benodigd aantal"><button id="addItem">Item toevoegen</button></div>
+<div id="stationDetail" class="panel hidden">
+<div class="topline"><div><h2 id="detailName" style="margin:0">Station</h2><div id="detailMeta" class="muted"></div></div><div style="min-width:170px"><label for="currentLevel">Mijn huidige level</label><select id="currentLevel"></select></div></div>
+<div class="progress"><span id="detailProgress"></span></div>
+<h3 id="nextLevelTitle">Vereisten volgende upgrade</h3>
+<div id="requirementList"></div>
+<div id="otherRequirements" class="muted small" style="margin-top:12px"></div>
+<p class="status" id="detailSaveStatus"></p>
 </div>
-<div class="notice warn">Let op: de stations en items die je zelf toevoegt zijn persoonlijke invoer. De officiële complete PvE-vereisten worden in de volgende bouwstap gecontroleerd en toegevoegd.</div>
+<div class="notice warn small">Gegevens worden opgehaald van een externe community-API. Controleer belangrijke vereisten altijd in-game. Je afgevinkte voortgang wordt privé opgeslagen in je eigen EFTC-account.</div>
 </section>
 </main>
 <footer>Fan-made communitytool · Niet verbonden aan Battlestate Games · EFTC Dutch Crew</footer>
@@ -62,7 +66,6 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// VUL DEZE CONFIGURATIE IN VOLGENS README-NL.txt
 const firebaseConfig = {
   apiKey: "AIzaSyCKqpbAk5BlCrfPVaexI8aP34sM-4DBYlk",
   authDomain: "eftc-dutch-crew.firebaseapp.com",
@@ -72,61 +75,149 @@ const firebaseConfig = {
   appId: "1:443322728833:web:5caa835c19e4f08982a880",
   measurementId: "G-N7NDPND3Y3"
 };
-const configured = Object.values(firebaseConfig).every(v => v && !v.startsWith("VUL_HIER"));
 const $ = id => document.getElementById(id);
-let auth, db, currentUser, profile = {nickname:"",stations:[]}, selected = -1;
-const login = $("login"), appView = $("app");
-if (!configured) { $("configWarning").classList.remove("hidden"); $("loginBtn").disabled = true; }
-else {
-  const app = initializeApp(firebaseConfig); auth = getAuth(app); db = getFirestore(app);
-  onAuthStateChanged(auth, async user => {
-    currentUser = user;
-    login.classList.toggle("hidden",!!user); appView.classList.toggle("hidden",!user);
-    if(user) {
-      $("userEmail").textContent = user.email || "Google-account";
-      const snap = await getDoc(doc(db,"users",user.uid));
-      profile = snap.exists() ? snap.data() : {nickname:user.displayName || "",stations:[]};
-      profile.stations ||= [];
-      $("nickname").value = profile.nickname || "";
-      render();
-    }
-  });
-  $("loginBtn").onclick = async () => { try { await signInWithPopup(auth,new GoogleAuthProvider()); } catch(e) { alert("Inloggen lukte niet: "+e.message); } };
-  $("logoutBtn").onclick = () => signOut(auth);
-}
-async function save() {
+let auth, db, currentUser;
+let profile = {nickname:"",stations:[],hideoutProgress:{}};
+let stations = [], selectedStation = null;
+const API_URL = "https://api.tarkov-stammtisch.de/api/hideout?game=pve&lang=en";
+const app = initializeApp(firebaseConfig);
+auth = getAuth(app); db = getFirestore(app);
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+  $("login").classList.toggle("hidden",!!user);
+  $("app").classList.toggle("hidden",!user);
+  if (!user) return;
+  $("userEmail").textContent = user.email || "Google-account";
+  try {
+    const snap = await getDoc(doc(db,"users",user.uid));
+    profile = snap.exists() ? snap.data() : {nickname:user.displayName || "",stations:[],hideoutProgress:{}};
+    profile.stations ||= []; profile.hideoutProgress ||= {};
+    $("nickname").value = profile.nickname || "";
+    renderNick();
+    await loadDatabase();
+  } catch(e) {
+    $("dataStatus").textContent = "Je profiel kon niet worden geladen: " + e.message;
+  }
+});
+$("loginBtn").onclick = async () => { try { await signInWithPopup(auth,new GoogleAuthProvider()); } catch(e) { alert("Inloggen lukte niet: "+e.message); } };
+$("logoutBtn").onclick = () => signOut(auth);
+
+async function saveProfile(message="Opgeslagen in jouw persoonlijke account.") {
   if(!currentUser) return;
   await setDoc(doc(db,"users",currentUser.uid),profile,{merge:true});
-  $("saveStatus").textContent = "Opgeslagen in jouw persoonlijke account.";
+  $("saveStatus").textContent = message;
+  $("detailSaveStatus").textContent = message;
 }
-function render(){
+function renderNick(){
   $("userNick").textContent = profile.nickname ? "Crew-bijnaam: "+profile.nickname : "Stel hierboven je crew-bijnaam in.";
-  $("stationList").innerHTML = "";
-  profile.stations.forEach((s,i)=>{
-    const done=s.items.filter(x=>x.done).length, total=s.items.length;
-    const el=document.createElement("div"); el.className="station";
-    el.innerHTML=`<h3></h3><small>${done} van ${total} items afgevinkt</small><div class="progress"><span style="width:${total?done/total*100:0}%"></span></div><button class="secondary">Openen</button> <button class="secondary" aria-label="Verwijderen">Verwijder</button>`;
-    el.querySelector("h3").textContent=s.name;
-    el.querySelectorAll("button")[0].onclick=()=>{selected=i;renderItems();};
-    el.querySelectorAll("button")[1].onclick=async()=>{if(confirm("Dit station en de eigen items verwijderen?")){profile.stations.splice(i,1);if(selected===i)selected=-1;await save();render();}};
-    $("stationList").append(el);
-  });
-  renderItems();
 }
-function renderItems(){
-  $("itemsList").innerHTML="";
-  if(selected<0 || !profile.stations[selected]) {$("selectedStation").textContent="Selecteer een station om items te beheren.";return;}
-  const s=profile.stations[selected]; $("selectedStation").textContent=s.name;
-  s.items.forEach((it,i)=>{
-    const row=document.createElement("div");row.className="item";
-    const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!it.done;cb.onchange=async()=>{it.done=cb.checked;await save();render();};
-    const name=document.createElement("label");name.textContent=it.name+" (nodig: "+it.qty+")";
-    const del=document.createElement("button");del.className="secondary";del.textContent="×";del.onclick=async()=>{s.items.splice(i,1);await save();renderItems();};
-    row.append(cb,name,del);$("itemsList").append(row);
-  });
+$("saveNick").onclick = async()=>{profile.nickname=$("nickname").value.trim();await saveProfile();renderNick();};
+
+function unwrap(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (payload && Array.isArray(payload.data)) return payload.data;
+  if (payload && Array.isArray(payload.stations)) return payload.stations;
+  return [];
 }
-$("saveNick").onclick=async()=>{profile.nickname=$("nickname").value.trim();await save();render();};
-$("addStation").onclick=async()=>{const name=prompt("Naam van het station:");if(name&&name.trim()){profile.stations.push({name:name.trim(),items:[]});selected=profile.stations.length-1;await save();render();}};
-$("addItem").onclick=async()=>{if(selected<0||!profile.stations[selected]){alert("Selecteer eerst een station.");return;}const name=$("newItem").value.trim(),qty=Math.max(1,Number($("newQty").value)||1);if(!name)return;profile.stations[selected].items.push({name,qty,done:false});$("newItem").value="";await save();renderItems();render();};
+async function loadDatabase(){
+  $("dataStatus").textContent = "PvE-hideoutgegevens worden opgehaald…";
+  $("officialStations").innerHTML = "";
+  try {
+    const response = await fetch(API_URL,{cache:"no-store"});
+    if(!response.ok) throw new Error("De gegevensbron antwoordde met HTTP "+response.status);
+    const json = await response.json();
+    stations = unwrap(json);
+    if(!stations.length) throw new Error("De API gaf geen stations terug in het verwachte formaat.");
+    $("dataStatus").textContent = stations.length+" PvE-hideoutstations geladen. Kies een station om de upgradevereisten te bekijken.";
+    renderStations();
+    if(selectedStation && !stations.some(s=>s.id===selectedStation.id)) selectedStation=null;
+    if(selectedStation) showStation(selectedStation.id);
+  } catch(e) {
+    $("dataStatus").textContent = "De PvE-database kon niet worden geladen: "+e.message+". Probeer later opnieuw of controleer de API.";
+  }
+}
+$("reloadData").onclick = loadDatabase;
+$("stationSearch").oninput = renderStations;
+$("stationFilter").onchange = renderStations;
+
+function stationProgress(station){
+  const levels = station.levels || [];
+  const max = levels.reduce((m,l)=>Math.max(m,Number(l.level)||0),0);
+  const current = Number(profile.hideoutProgress[station.id]?.level)||0;
+  return {max,current,percent:max?Math.min(100,current/max*100):0};
+}
+function renderStations(){
+  const q=$("stationSearch").value.trim().toLowerCase(), filter=$("stationFilter").value;
+  $("officialStations").innerHTML="";
+  const visible=stations.filter(s=>{
+    const p=stationProgress(s);
+    return (s.name||"").toLowerCase().includes(q) &&
+      (filter==="all" || (filter==="done" ? p.current>=p.max : p.current<p.max));
+  });
+  visible.forEach(s=>{
+    const p=stationProgress(s), card=document.createElement("button");
+    card.className="station-card"+(selectedStation?.id===s.id?" selected":"");
+    const title=document.createElement("strong");title.textContent=s.name||"Onbekend station";
+    const meta=document.createElement("div");meta.className="muted small";meta.textContent="Level "+p.current+" / "+p.max;
+    const bar=document.createElement("div");bar.className="progress";
+    const fill=document.createElement("span");fill.style.width=p.percent+"%";bar.append(fill);
+    card.append(title,meta,bar);card.onclick=()=>showStation(s.id);
+    $("officialStations").append(card);
+  });
+  if(!visible.length) $("officialStations").textContent="Geen stations gevonden voor deze zoekopdracht.";
+}
+function reqItem(req){
+  const item=req.item||req;
+  const name=item.name||item.shortName||"Onbekend item";
+  const count=Number(req.count??req.quantity??1);
+  return {id:item.id||name,name,count};
+}
+function showStation(id){
+  const s=stations.find(x=>x.id===id); if(!s)return;
+  selectedStation=s;
+  $("stationDetail").classList.remove("hidden");
+  $("detailName").textContent=s.name||"Hideout station";
+  const p=stationProgress(s), levels=(s.levels||[]).slice().sort((a,b)=>(a.level||0)-(b.level||0));
+  $("detailMeta").textContent="Maximaal level: "+p.max+" · Jouw voortgang: "+p.current+"/"+p.max;
+  const select=$("currentLevel");select.innerHTML="";
+  for(let n=0;n<=p.max;n++){const opt=document.createElement("option");opt.value=String(n);opt.textContent="Level "+n;select.append(opt);}
+  select.value=String(Math.min(p.current,p.max));
+  $("detailProgress").style.width=p.percent+"%";
+  renderRequirements(s);
+  renderStations();
+  $("stationDetail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("currentLevel").onchange=async()=>{
+  if(!selectedStation)return;
+  profile.hideoutProgress[selectedStation.id] ||= {};
+  profile.hideoutProgress[selectedStation.id].level=Number($("currentLevel").value)||0;
+  await saveProfile();
+  showStation(selectedStation.id);
+};
+function renderRequirements(s){
+  const current=Number(profile.hideoutProgress[s.id]?.level)||0;
+  const next=(s.levels||[]).find(l=>Number(l.level)===current+1);
+  const list=$("requirementList");list.innerHTML="";
+  $("nextLevelTitle").textContent=next?"Benodigd voor level "+(current+1):"Geen volgende upgrade";
+  if(!next){list.textContent="Dit station staat op het maximale level."; $("otherRequirements").textContent="";return;}
+  const requirements=next.itemRequirements||[];
+  if(!requirements.length) list.textContent="Geen materiaalvereisten vermeld voor deze upgrade.";
+  requirements.forEach(req=>{
+    const item=reqItem(req), key=s.id+"_"+next.level+"_"+item.id;
+    const checked=!!profile.hideoutProgress[key];
+    const row=document.createElement("div");row.className="requirement";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=checked;
+    cb.onchange=async()=>{if(cb.checked)profile.hideoutProgress[key]=true;else delete profile.hideoutProgress[key];await saveProfile();};
+    const name=document.createElement("span");name.className="reqname";name.textContent=item.name;
+    const qty=document.createElement("span");qty.className="reqqty";qty.textContent="× "+item.count;
+    row.append(cb,name,qty);list.append(row);
+  });
+  const extras=[];
+  (next.stationLevelRequirements||[]).forEach(r=>extras.push((r.station?.name||r.stationName||"Ander station")+" level "+(r.level??r.stationLevel??"")));
+  (next.skillRequirements||[]).forEach(r=>extras.push((r.name||r.skill?.name||"Skill")+" level "+(r.level??r.value??"")));
+  (next.traderRequirements||[]).forEach(r=>extras.push((r.trader?.name||r.traderName||"Trader")+" level "+(r.level??r.loyaltyLevel??"")));
+  $("otherRequirements").textContent=extras.length?"Overige voorwaarden: "+extras.join(" · "):"";
+}
 </script>
 </body></html>
