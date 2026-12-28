@@ -46,6 +46,15 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
 </div>
 
 <div class="panel" style="margin-bottom:16px">
+  <h2>Crew-overzicht</h2>
+  <p class="muted">Deel vrijwillig alleen je crew-bijnaam en hideout-levels. Je e-mailadres, voorraad en persoonlijke materialen worden nooit gedeeld.</p>
+  <label style="display:flex;gap:10px;align-items:center"><input id="shareCrew" type="checkbox" style="width:auto"> Mijn hideout-voortgang delen met ingelogde EFTC-crewleden</label>
+  <div class="row" style="margin-top:10px"><button id="publishCrew" class="secondary">Voortgang nu bijwerken</button><button id="refreshCrew" class="secondary">Crew-overzicht vernieuwen</button></div>
+  <p class="status" id="crewStatus">Delen staat uit.</p>
+  <div id="crewList" class="muted small">Schakel delen in om je voortgang met de crew te tonen.</div>
+</div>
+
+<div class="panel" style="margin-bottom:16px">
   <div class="topline"><div><h2 style="margin:0">Mijn gevonden materialen</h2><div class="muted">Jouw persoonlijke voorraad · alleen zichtbaar voor jouw account</div></div></div>
   <div class="row">
     <div><label for="inventoryName">Materiaal</label><input id="inventoryName" maxlength="80" placeholder="Bijv. Schroeven"></div>
@@ -104,7 +113,7 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCKqpbAk5BlCrfPVaexI8aP34sM-4DBYlk",
@@ -139,6 +148,8 @@ onAuthStateChanged(auth, async user => {
     await loadDatabase();
     renderCollectionOverview();
     renderUpgradePlanner();
+    if(profile.shareCrew) await publishCrewProgress(false);
+    await loadCrewOverview();
   } catch(e) {
     $("dataStatus").textContent = "Je profiel kon niet worden geladen: " + e.message;
   }
@@ -181,10 +192,62 @@ $("addInventory").onclick=async()=>{
   renderUpgradePlanner();
 };
 
+async function publishCrewProgress(showMessage=true){
+  if(!currentUser) return;
+  if(!profile.shareCrew){
+    try { await deleteDoc(doc(db,"crewPublic",currentUser.uid)); }
+    catch(e){ $("crewStatus").textContent="Delen kon niet worden uitgezet: "+e.message; return; }
+    $("crewStatus").textContent="Je voortgang wordt niet meer gedeeld met de crew.";
+    await loadCrewOverview();
+    return;
+  }
+  if(!stations.length){ $("crewStatus").textContent="De PvE-database wordt nog geladen. Probeer zo meteen opnieuw."; return; }
+  const summary=stations.map(station=>{
+    const p=stationProgress(station);
+    return {id:String(station.id),name:String(station.name||"Station"),level:p.current,max:p.max};
+  });
+  const completed=summary.filter(x=>x.max>0 && x.level>=x.max).length;
+  const payload={nickname:(profile.nickname||currentUser.displayName||"EFTC-lid").slice(0,24),completed,total:summary.length,stations:summary,updatedAt:new Date().toISOString()};
+  try {
+    await setDoc(doc(db,"crewPublic",currentUser.uid),payload);
+    if(showMessage) $("crewStatus").textContent="Je hideout-voortgang is gedeeld. Je voorraad blijft privé.";
+    await loadCrewOverview();
+  } catch(e){
+    $("crewStatus").textContent="Delen lukte niet. Controleer de Firestore-regels voor crewPublic: "+e.message;
+  }
+}
+async function loadCrewOverview(){
+  const target=$("crewList");
+  if(!currentUser) return;
+  try {
+    const snap=await getDocs(collection(db,"crewPublic"));
+    const members=snap.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(b.completed||0)-(a.completed||0));
+    target.innerHTML="";
+    if(!members.length){target.textContent="Nog geen crewleden delen hun voortgang.";return;}
+    members.forEach(member=>{
+      const card=document.createElement("div");card.className="upgrade-card";card.style.marginTop="9px";
+      const title=document.createElement("strong");title.textContent=member.nickname||"EFTC-lid";
+      const meta=document.createElement("div");meta.className="muted small";meta.textContent=(member.completed||0)+" / "+(member.total||0)+" stations maximaal";
+      const bar=document.createElement("div");bar.className="progress";
+      const fill=document.createElement("span");fill.style.width=(member.total?Math.min(100,(member.completed||0)/member.total*100):0)+"%";bar.append(fill);
+      const details=document.createElement("div");details.className="muted small";
+      details.textContent=(member.stations||[]).map(st=>st.name+" "+st.level+"/"+st.max).join(" · ");
+      card.append(title,meta,bar,details);target.append(card);
+    });
+  } catch(e){ target.textContent="Crew-overzicht kon niet worden geladen. Controleer de Firestore-regels voor crewPublic."; }
+}
+$("shareCrew").onchange=async()=>{
+  profile.shareCrew=$("shareCrew").checked;
+  await saveProfile();
+  await publishCrewProgress();
+};
+$("publishCrew").onclick=()=>publishCrewProgress();
+$("refreshCrew").onclick=loadCrewOverview;
+
 function renderNick(){
   $("userNick").textContent = profile.nickname ? "Crew-bijnaam: "+profile.nickname : "Stel hierboven je crew-bijnaam in.";
 }
-$("saveNick").onclick = async()=>{profile.nickname=$("nickname").value.trim();await saveProfile();renderNick();};
+$("saveNick").onclick = async()=>{profile.nickname=$("nickname").value.trim();await saveProfile();renderNick();if(profile.shareCrew) await publishCrewProgress();};
 
 function unwrap(payload) {
   if (Array.isArray(payload)) return payload;
@@ -374,6 +437,7 @@ $("currentLevel").onchange=async()=>{
   showStation(selectedStation.id);
   renderCollectionOverview();
   renderUpgradePlanner();
+  if(profile.shareCrew) await publishCrewProgress(false);
 };
 function renderRequirements(s){
   const current=Number(profile.hideoutProgress[s.id]?.level)||0;
