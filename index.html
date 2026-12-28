@@ -43,6 +43,17 @@ footer{text-align:center;color:#718176;font-size:12px;padding:25px}
 <div class="panel" style="margin-bottom:16px">
 <h2>Mijn profiel</h2><div class="row"><div><label for="nickname">Crew-bijnaam</label><input id="nickname" maxlength="24" placeholder="Bijv. Green Venom"></div><div style="align-self:end"><button id="saveNick">Bijnaam opslaan</button></div></div><p class="status" id="saveStatus"></p>
 </div>
+
+<div class="panel" style="margin-bottom:16px">
+  <div class="topline"><div><h2 style="margin:0">Mijn gevonden materialen</h2><div class="muted">Jouw persoonlijke voorraad · alleen zichtbaar voor jouw account</div></div></div>
+  <div class="row">
+    <div><label for="inventoryName">Materiaal</label><input id="inventoryName" maxlength="80" placeholder="Bijv. Schroeven"></div>
+    <div style="max-width:130px"><label for="inventoryQty">Aantal gevonden</label><input id="inventoryQty" type="number" min="0" step="1" value="1"></div>
+    <div style="align-self:end;flex:0 0 auto"><button id="addInventory">Voorraad opslaan</button></div>
+  </div>
+  <div id="inventoryList" style="margin-top:12px"></div>
+  <p class="status" id="inventoryStatus"></p>
+</div>
 <div class="panel" style="margin-bottom:16px">
 <div class="topline"><div><h2 style="margin:0">PvE Hideout-database</h2><div class="muted">Stations en vereisten uit de actuele PvE-gegevensbron.</div></div><button class="secondary" id="reloadData">Database vernieuwen</button></div>
 <div id="dataStatus" class="notice">PvE-database wordt geladen…</div>
@@ -77,7 +88,7 @@ const firebaseConfig = {
 };
 const $ = id => document.getElementById(id);
 let auth, db, currentUser;
-let profile = {nickname:"",stations:[],hideoutProgress:{}};
+let profile = {nickname:"",stations:[],hideoutProgress:{},inventory:{}};
 let stations = [], selectedStation = null;
 const API_URL = "https://api.tarkov-stammtisch.de/api/hideout?game=pve&lang=en";
 const app = initializeApp(firebaseConfig);
@@ -91,8 +102,9 @@ onAuthStateChanged(auth, async user => {
   $("userEmail").textContent = user.email || "Google-account";
   try {
     const snap = await getDoc(doc(db,"users",user.uid));
-    profile = snap.exists() ? snap.data() : {nickname:user.displayName || "",stations:[],hideoutProgress:{}};
-    profile.stations ||= []; profile.hideoutProgress ||= {};
+    profile = snap.exists() ? snap.data() : {nickname:user.displayName || "",stations:[],hideoutProgress:{},inventory:{}};
+    profile.stations ||= []; profile.hideoutProgress ||= {}; profile.inventory ||= {};
+    renderInventory();
     $("nickname").value = profile.nickname || "";
     renderNick();
     await loadDatabase();
@@ -109,6 +121,33 @@ async function saveProfile(message="Opgeslagen in jouw persoonlijke account.") {
   $("saveStatus").textContent = message;
   $("detailSaveStatus").textContent = message;
 }
+
+function renderInventory(){
+  const list=$("inventoryList"); list.innerHTML="";
+  const entries=Object.entries(profile.inventory||{}).sort((a,b)=>a[0].localeCompare(b[0],"nl"));
+  if(!entries.length){list.textContent="Je voorraad is nog leeg. Voeg hierboven je eerste gevonden materiaal toe.";return;}
+  entries.forEach(([name,qty])=>{
+    const row=document.createElement("div");row.className="requirement";
+    const title=document.createElement("span");title.className="reqname";title.textContent=name;
+    const count=document.createElement("input");count.type="number";count.min="0";count.step="1";count.value=String(qty);count.setAttribute("aria-label","Aantal "+name);count.style.maxWidth="100px";
+    count.onchange=async()=>{const n=Math.max(0,Math.floor(Number(count.value)||0));if(n===0)delete profile.inventory[name];else profile.inventory[name]=n;await saveProfile("Voorraad opgeslagen in jouw persoonlijke account.");renderInventory();};
+    const del=document.createElement("button");del.className="secondary";del.textContent="Verwijder";del.onclick=async()=>{delete profile.inventory[name];await saveProfile("Materiaal verwijderd uit jouw persoonlijke voorraad.");renderInventory();};
+    row.append(title,count,del);list.append(row);
+  });
+}
+$("addInventory").onclick=async()=>{
+  const name=$("inventoryName").value.trim();
+  const qty=Math.max(0,Math.floor(Number($("inventoryQty").value)||0));
+  if(!name){alert("Vul eerst de naam van het materiaal in.");return;}
+  if(qty===0){alert("Vul een aantal van minimaal 1 in.");return;}
+  const existing=Object.keys(profile.inventory||{}).find(k=>k.toLocaleLowerCase("nl")===name.toLocaleLowerCase("nl"));
+  const key=existing||name;
+  profile.inventory[key]=(Number(profile.inventory[key])||0)+qty;
+  $("inventoryName").value="";$("inventoryQty").value="1";
+  await saveProfile("Voorraad opgeslagen in jouw persoonlijke account.");
+  renderInventory();
+};
+
 function renderNick(){
   $("userNick").textContent = profile.nickname ? "Crew-bijnaam: "+profile.nickname : "Stel hierboven je crew-bijnaam in.";
 }
