@@ -264,7 +264,7 @@ footer{border-top:1px solid #26352a;margin-top:35px;color:#829184}
   <div class="section-heading" style="margin-top:14px"><strong id="mapMarkerTitle">Selecteer een locatie</strong><span class="muted small">Klik op een marker op de kaart of in de locatielijst</span></div>
   <div id="mapMarkerDescription" class="muted small">Kies een marker om de locatie-informatie te bekijken.</div>
   <div class="map-marker-list" id="mapMarkerList"></div>
-  <p class="muted small">V10 // Alle beschikbare maps delen dezelfde EFTC-kaartbediening en intelfilters. De Customs-3D-referentie is alleen beschikbaar voor Customs; overige maps openen in Tactical Intel. Controleer extractvoorwaarden altijd in-game.</p>
+  <p class="muted small">V11 // Alle maps gebruiken afzonderlijke officiële wereldcoördinaten en kaartgrenzen. Sommige maps hebben nog geen officiële SVG-achtergrond in deze weergave. De Customs-3D-referentie is alleen beschikbaar voor Customs; overige maps openen in Tactical Intel. Controleer extractvoorwaarden altijd in-game.</p>
   <div class="map-legend"><span>🟠 POI / gebouw</span><span>🟦 Extract-zone</span><span>🟢 Oriëntatiepunt</span><span>🔴 Gevaar / hotspot</span></div>
   <p id="mapStatus" class="status small">TACTICAL DATA // Customs PvE-kaart wordt geladen…</p>
 </section>
@@ -772,7 +772,8 @@ $("questForm").addEventListener("submit",async e=>{
 $("questSearch").addEventListener("input",renderQuests);
 
 // ==========================================================
-// EFTC ALL MAPS — V10 COMMAND CENTER
+// EFTC ALL MAPS — V11 COORDINATE FIX
+// Bounds and coordinate rotations are based on Tarkov.dev map metadata.
 // The 3D reference uses the user's supplied terrain image as a textured 3D plane.
 // Exact game-coordinate pins are shown on the 2D Tarkov.dev map layer.
 const EFTC_MAP_MARKERS_API="https://api.tarkov-stammtisch.de/api/views/map-markers";
@@ -781,6 +782,26 @@ const EFTC_MAP_DATA_API="https://api.tarkov-stammtisch.de/api/v2/pve/maps";
 const EFTC_TASKS_API="https://api.tarkov-stammtisch.de/api/v2/pve/tasks";
 const EFTC_MAP_BOUNDS={minX:-365.64,maxX:705.64,minZ:-305.53,maxZ:235.54};
 let eftcActiveBounds={...EFTC_MAP_BOUNDS};
+
+const EFTC_MAP_GEO={
+ customs:{bounds:[[705.64,-305.53],[-365.64,235.54]],rotation:180},
+ factory:{bounds:[[85.54,-83.54],[-71.54,73.54]],rotation:90},
+ "night-factory":{bounds:[[85.54,-83.54],[-71.54,73.54]],rotation:90},
+ woods:{bounds:[[646,-914],[-761,442]],rotation:180},
+ shoreline:{bounds:[[504,-415],[-1056,618]],rotation:180},
+ interchange:{bounds:[[640,-478.8],[-456.6,462.4]],rotation:180},
+ reserve:{bounds:[[289,-293],[-303,244]],rotation:180},
+ lighthouse:{bounds:[[515,-998],[-545,725]],rotation:180},
+ "streets-of-tarkov":{bounds:[[323,-295],[-280,532]],rotation:180},
+ "ground-zero":{bounds:[[249,-124],[-99,364]],rotation:180},
+ "ground-zero-21":{bounds:[[249,-124],[-99,364]],rotation:180},
+ "the-lab":{bounds:[[-80,-477],[-287,-193]],rotation:270},
+ "the-lab-dark":{bounds:[[-80,-477],[-287,-193]],rotation:270},
+ "the-labyrinth":{bounds:[[-52,-37],[53,76]],rotation:270},
+ terminal:{bounds:[[420,-550],[-390.0073242187499,429.9999999999999]],rotation:180},
+ icebreaker:{bounds:[[21.9,-90.7],[-22.099420166015626,90.2]],rotation:180}
+};
+
 const EFTC_MAP_CATALOG=[
  {slug:"customs",name:"Customs",asset:"Customs.svg"},
  {slug:"factory",name:"Factory",asset:"Factory.svg"},
@@ -790,14 +811,14 @@ const EFTC_MAP_CATALOG=[
  {slug:"interchange",name:"Interchange",asset:"Interchange.svg"},
  {slug:"reserve",name:"Reserve",asset:"Reserve.svg"},
  {slug:"lighthouse",name:"Lighthouse",asset:"Lighthouse.svg"},
- {slug:"streets-of-tarkov",name:"Streets of Tarkov",asset:"Streets.svg"},
+ {slug:"streets-of-tarkov",name:"Streets of Tarkov",asset:"StreetsOfTarkov.svg"},
  {slug:"ground-zero",name:"Ground Zero",asset:"GroundZero.svg"},
  {slug:"ground-zero-21",name:"Ground Zero 21+",asset:"GroundZero.svg"},
- {slug:"the-lab",name:"The Lab",asset:"Labs.svg"},
- {slug:"the-lab-dark",name:"The Lab (Dark)",asset:"Labs.svg"},
- {slug:"the-labyrinth",name:"The Labyrinth",asset:"Labyrinth.svg"},
+ {slug:"the-lab",name:"The Lab",asset:null},
+ {slug:"the-lab-dark",name:"The Lab (Dark)",asset:null},
+ {slug:"the-labyrinth",name:"The Labyrinth",asset:null},
  {slug:"terminal",name:"Terminal",asset:"Terminal.svg"},
- {slug:"icebreaker",name:"Icebreaker",asset:"Icebreaker.svg"}
+ {slug:"icebreaker",name:"Icebreaker",asset:null}
 ];
 let eftcCurrentMap=EFTC_MAP_CATALOG[0],eftcMapDataCache={},eftcSharedDataPromise=null;
 const eftcLayerNames={pmc:"PMC-spawn",scav:"Scav-spawn",pmcExtract:"PMC-extract",scavExtract:"Scav-extract",shared:"Shared-extract",transit:"Transit",boss:"Boss / special spawn",loot:"Loot / cache",lock:"Sleutel / deur",hazard:"Gevaarzone",switch:"Switch",weapon:"Stationair wapen",poi:"Herkenningspunt",other:"Overige intel"};
@@ -830,25 +851,29 @@ function eftcGatherPositions(root,out=[],depth=0){
  }
  return out;
 }
-function eftcSetBounds(payloads){
- const pts=[];payloads.forEach(p=>eftcGatherPositions(p,pts));
- if(eftcCurrentMap.slug==="customs"){eftcActiveBounds={...EFTC_MAP_BOUNDS};return;}
- if(pts.length<2){eftcActiveBounds={minX:-100,maxX:100,minZ:-100,maxZ:100};return;}
- let minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x)),minZ=Math.min(...pts.map(p=>p.z)),maxZ=Math.max(...pts.map(p=>p.z));
- const dx=Math.max(1,maxX-minX),dz=Math.max(1,maxZ-minZ);
- eftcActiveBounds={minX:minX-dx*.06,maxX:maxX+dx*.06,minZ:minZ-dz*.06,maxZ:maxZ+dz*.06};
+function eftcSetBounds(){
+ const g=EFTC_MAP_GEO[eftcCurrentMap.slug]||EFTC_MAP_GEO.customs;
+ const [[maxX,minZ],[minX,maxZ]]=g.bounds;
+ eftcActiveBounds={minX,maxX,minZ,maxZ};
 }
 function eftcSetMapArtwork(){
  const img=$("eftc2dImage"),title=eftcCurrentMap.name.toUpperCase()+" // TACTICAL INTEL";
  const overlay=$("map2dStage")?.querySelector(".map-overlay strong");if(overlay)overlay.textContent=title;
  if(!img)return;
+ const artboard=$("eftc2dArtboard");
  img.alt=eftcCurrentMap.name+" tactische PvE-kaart";
- img.onerror=()=>{img.onerror=null;const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><rect width="1200" height="800" fill="#101914"/><g stroke="#344438" stroke-width="1" opacity=".65">${Array.from({length:24},(_,i)=>`<path d="M${i*52} 0V800"/>`).join("")}${Array.from({length:16},(_,i)=>`<path d="M0 ${i*54}H1200"/>`).join("")}</g><g fill="#a4bf68" font-family="Arial" text-anchor="middle"><text x="600" y="365" font-size="38" font-weight="bold">${eftcCurrentMap.name.toUpperCase()}</text><text x="600" y="410" font-size="20">EFTC TACTICAL INTEL // PvE</text><text x="600" y="455" font-size="15" fill="#d2d8ca">Kaartdata en coördinaten worden als markers weergegeven</text></g></svg>`;
+ img.onerror=()=>{
+  img.onerror=null;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><rect width="1200" height="800" fill="#101914"/><g stroke="#344438" stroke-width="1" opacity=".65">${Array.from({length:24},(_,i)=>`<path d="M${i*52} 0V800"/>`).join("")}${Array.from({length:16},(_,i)=>`<path d="M0 ${i*54}H1200"/>`).join("")}</g><g fill="#a4bf68" font-family="Arial" text-anchor="middle"><text x="600" y="350" font-size="38" font-weight="bold">${eftcCurrentMap.name.toUpperCase()}</text><text x="600" y="400" font-size="20">EFTC TACTICAL COORDINATE VIEW // PvE</text><text x="600" y="445" font-size="15" fill="#d2d8ca">Geen officiële kaartafbeelding beschikbaar voor deze map</text><text x="600" y="480" font-size="13" fill="#d2d8ca">Markers gebruiken de officiële wereldcoördinaten en kaartgrenzen</text></g></svg>`;
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
  };
- img.src="https://assets.tarkov.dev/maps/svg/"+encodeURIComponent(eftcCurrentMap.asset);
+ img.onload=()=>{
+  if(artboard&&img.naturalWidth&&img.naturalHeight)artboard.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight;
+  eftcApply2DTransform();
+ };
+ if(eftcCurrentMap.asset)img.src="https://assets.tarkov.dev/maps/svg/"+encodeURIComponent(eftcCurrentMap.asset);
+ else img.onerror();
 }
-
 function eftcCollectArrays(root,path="",out=[],depth=0){if(!root||depth>10)return out;if(Array.isArray(root)){if(root.length&&root.some(v=>v&&typeof v==="object"&&!Array.isArray(v))){const keyed=path.toLowerCase();for(const obj of root){if(!obj||typeof obj!=="object")continue;const p=eftcPos(obj);if(!p)continue;const item=eftcAddItem(obj,keyed);if(item)out.push(item);}}else root.forEach((v,i)=>eftcCollectArrays(v,path+" "+i,out,depth+1));return out;}if(typeof root==="object"){for(const [k,v] of Object.entries(root)){if(v&&typeof v==="object")eftcCollectArrays(v,path+" "+k,out,depth+1);}}return out;}
 function eftcFloorMatch(h,f){if(f==="all")return true;if(!Number.isFinite(h))return f==="ground";if(f==="under")return h<-.5;if(f==="ground")return h>=-.5&&h<2.7;if(f==="2")return h>=2.7&&h<6.5;if(f==="3")return h>=6.5&&h<11.2;if(f==="4")return h>=11.2;return true;}
 function eftcVisible(){const floor=$("mapFloor")?.value||"all",q=($("mapSearch")?.value||"").trim().toLowerCase();return [...eftcPoiItems,...eftcMapItems].filter(m=>eftcMapLayerState[m.kind]&&eftcFloorMatch(m.height,floor)&&(!q||(m.name+" "+m.kindLabel+" "+m.condition).toLowerCase().includes(q)));}
@@ -918,7 +943,7 @@ function eftcSelect(m){
  eftcSelected=m;
  $("mapMarkerTitle").textContent=m.name;
  const floor=Number.isFinite(m.height)?` · hoogte ${m.height.toFixed(1)} m`:"";
- $("mapMarkerDescription").textContent=m.kindLabel+" · Customs PvE"+floor+" · "+m.condition;
+ $("mapMarkerDescription").textContent=m.kindLabel+" · "+eftcCurrentMap.name+" PvE"+floor+" · "+m.condition;
  eftcRenderList();
 }
 function eftcApply2DTransform(){const a=$("eftc2dArtboard");if(a)a.style.transform=`translate(calc(-50% + ${eftcMapPan.x}px),calc(-50% + ${eftcMapPan.y}px)) scale(${eftcMapZoom})`;}
@@ -943,7 +968,7 @@ async function eftcLoadMapData(){
  const markerPayload=jobs[0].status==="fulfilled"?jobs[0].value:null;
  const allMapPayload=jobs[1].status==="fulfilled"?jobs[1].value:null;
  const mapObj=allMapPayload?eftcFindMap(allMapPayload,map.slug):null;
- eftcSetBounds([markerPayload,mapObj]);
+ eftcSetBounds();
  const addUnique=item=>{if(item&&!eftcMapItems.some(x=>x.id===item.id))eftcMapItems.push(item);};
  if(markerPayload)eftcCollectArrays(markerPayload).forEach(addUnique);
  if(mapObj){
