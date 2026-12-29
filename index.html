@@ -112,6 +112,31 @@ footer{border-top:1px solid #26352a;margin-top:35px;color:#829184}
 .section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:700px){.dashboard-intro{grid-template-columns:1fr}.quest-form{grid-template-columns:1fr}.quest-form .wide{grid-column:auto}#customs3d{height:340px}.map-shell{min-height:340px}}
 
+
+/* EFTC 4D FIELD INTEL — live PvE spawn/extract layers */
+.map-layerbar{display:flex;flex-wrap:wrap;gap:8px 15px;padding:12px;margin:10px 0;background:#0b130e;border:1px solid #354638;border-radius:10px}
+.map-layerbar label{display:flex;align-items:center;gap:6px;color:#dce6d9;font-size:12px;font-weight:700;cursor:pointer}
+.map-layerbar input{accent-color:#a4bf68;width:14px;height:14px;margin:0}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;box-shadow:0 0 7px currentColor}
+.dot.pmc{background:#e4bb54;color:#e4bb54}.dot.scav{background:#7dc18b;color:#7dc18b}.dot.pmcex{background:#5db9db;color:#5db9db}.dot.scavex{background:#9a8be0;color:#9a8be0}.dot.shared{background:#f0f0d0;color:#f0f0d0}.dot.poi{background:#d38b4c;color:#d38b4c}
+.map-data-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px;color:#aab8ad;font-size:10px;letter-spacing:.1em;font-weight:800}
+.map-data-strip input{max-width:290px;width:55%;background:#0b130e;border:1px solid #405440;color:#edf4ed;border-radius:8px;padding:9px 11px;font-size:12px;letter-spacing:normal}
+.map-pin{width:17px;height:17px;border:2px solid #f4f0dc;background:#e4bb54;color:#111;font-size:0;box-shadow:0 1px 7px #000d}
+.map-pin.spawn-pmc{background:#e4bb54;border-color:#fff1b7}.map-pin.spawn-scav{background:#7dc18b;border-color:#d6ffe0}
+.map-pin.extract-pmc{background:#39a9d2;border-color:#c8f2ff;width:23px;height:23px}.map-pin.extract-scav{background:#9a8be0;border-color:#e4ddff;width:23px;height:23px}.map-pin.extract-shared{background:#e7e7c9;border-color:#fff;width:25px;height:25px}
+.map-pin.poi{background:#d38b4c;border-color:#ffe0b9;width:20px;height:20px}
+.map-pin:after{content:attr(data-short);font-size:8px;font-weight:950;position:absolute;white-space:nowrap;top:17px;left:50%;transform:translateX(-50%);padding:2px 4px;border-radius:3px;background:#0b100de8;color:#f0f3e7;pointer-events:none;opacity:0;transition:opacity .12s}
+.map-pin:hover:after,.map-pin.active:after{opacity:1}
+.map-pin.active{outline:2px solid #f5e4a5;outline-offset:3px;transform:translate(-50%,-50%) scale(1.3)}
+.map-marker small{line-height:1.35}.map-marker .map-kind{color:#a7b89c}
+@media(max-width:700px){.map-data-strip{align-items:stretch;flex-direction:column}.map-data-strip input{max-width:none;width:100%}.map-layerbar{gap:9px 12px}}
+
+
+.eftc-3d-shell{height:clamp(480px,58vw,760px);min-height:480px;position:relative;background:radial-gradient(ellipse at 50% 40%,#29352c,#070b09 78%);overflow:hidden;touch-action:none}
+#customs3d{display:block;width:100%;height:100%;outline:none;cursor:grab;touch-action:none}
+#customs3d:active{cursor:grabbing}
+.map-3d-status{position:absolute;left:12px;bottom:12px;z-index:5;padding:7px 10px;border:1px solid #536b39;border-radius:7px;background:#0b100de8;color:#c5d6a2;font-size:10px;letter-spacing:.08em;pointer-events:none}
+@media(max-width:700px){.eftc-3d-shell{height:430px;min-height:430px}}
 </style>
 </head>
 <body>
@@ -152,26 +177,31 @@ footer{border-top:1px solid #26352a;margin-top:35px;color:#829184}
   <div class="stat-card"><span class="muted small">OPERATIESTATUS</span><strong id="platformStatus">ONLINE</strong><span class="muted small">Persoonlijke voortgang wordt opgeslagen in jouw eigen account.</span></div>
 </div>
 <section id="tactical-map" class="panel platform-section">
-  <div class="section-heading"><div><h2 style="margin:0"><span class="section-icon">⌖</span> Tactical Map <small class="section-kicker">FIELD RECON // TACTICAL MAP</small></h2><div class="muted">CUSTOMS // FIELD RECON · industriële sectoren, spoorcorridor, terreinstructuren en tactische herkenningspunten.</div></div><span class="badge">PvE</span></div>
+  <div class="section-heading"><div><h2 style="margin:0"><span class="section-icon">⌖</span> Tactical Map <small class="section-kicker">4D FIELD INTEL // PVE MAP SYSTEM</small></h2><div class="muted">CUSTOMS // 4D FIELD INTEL · kaartlagen, verdiepingen, PMC/Scav-spawns en extractzones.</div></div><span class="badge">PvE</span></div>
   <div class="notice small">EFTC FIELD INTEL // Customs-kaartweergave op basis van gepubliceerde community-mapdata. Markers zijn bedoeld voor oriëntatie; controleer extractbeschikbaarheid en raidvoorwaarden altijd in-game.</div>
-  <div class="map-controls"><button class="secondary" id="mapReset">Kaart centreren</button><select id="mapChoice" style="max-width:210px"><option value="customs">Customs — beschikbaar</option><option disabled>Woods — binnenkort</option><option disabled>Shoreline — binnenkort</option><option disabled>Reserve — binnenkort</option><option disabled>Alle overige maps — later</option></select></div>
-  <div class="map-shell">
-    <div class="map-viewport" id="mapViewport" aria-label="Interactieve Customs tactische kaart. Sleep om te verplaatsen en gebruik plus en min om te zoomen.">
-      <div class="map-artboard" id="mapArtboard">
-        <img id="customsMapImage" src="https://assets.tarkov.dev/maps/svg/Customs.svg" alt="Customs kaart van Escape from Tarkov" loading="lazy">
-        <div id="mapPins"></div>
-      </div>
-    </div>
+  <div class="map-controls"><button class="secondary" id="mapReset">Kaart centreren</button><select id="mapChoice" style="max-width:210px"><option value="customs">Customs — PvE</option><option disabled>Woods — binnenkort</option><option disabled>Shoreline — binnenkort</option><option disabled>Reserve — binnenkort</option><option disabled>Alle overige maps — later</option></select><select id="mapFloor" aria-label="Kaartniveau" style="max-width:190px"><option value="all">Alle niveaus</option><option value="ground">Begane grond</option><option value="2">2e verdieping</option><option value="3">3e verdieping</option><option value="4">4e verdieping</option><option value="under">Ondergronds</option></select></div>
+  <div class="map-layerbar" id="mapLayerBar">
+    <label><input type="checkbox" data-layer="pmc" checked> <i class="dot pmc"></i> PMC-spawns</label>
+    <label><input type="checkbox" data-layer="scav" checked> <i class="dot scav"></i> Scav-spawns</label>
+    <label><input type="checkbox" data-layer="pmcExtract" checked> <i class="dot pmcex"></i> PMC-extracts</label>
+    <label><input type="checkbox" data-layer="scavExtract" checked> <i class="dot scavex"></i> Scav-extracts</label>
+    <label><input type="checkbox" data-layer="shared" checked> <i class="dot shared"></i> Shared-extracts</label>
+    <label><input type="checkbox" data-layer="poi" checked> <i class="dot poi"></i> POI / herkenningspunten</label>
+  </div>
+  <div class="map-data-strip"><span id="mapDataState">TACTICAL DATA // wordt geladen…</span><input id="mapSearch" type="search" placeholder="Zoek spawn, extract of locatie…" aria-label="Zoek op de kaart"></div>
+  <div class="map-shell eftc-3d-shell">
+    <canvas id="customs3d" aria-label="Interactieve 3D Customs kaart. Sleep om te draaien, scroll om te zoomen."></canvas>
     <div class="map-compass">N<br>▲</div>
-    <div class="map-controls-overlay"><button id="mapZoomIn" aria-label="Inzoomen">+</button><button id="mapZoomOut" aria-label="Uitzoomen">−</button></div>
-    <div class="map-credit">Map artwork: <a href="https://github.com/the-hideout/tarkov-dev-svg-maps/" target="_blank" rel="noopener">Shebuka / tarkov.dev</a> · EFTC community layer</div>
-    <div class="map-overlay"><strong>CUSTOMS // FIELD INTEL</strong><span>TACTICAL MAP · PvE</span></div>
+    <div class="map-controls-overlay"><button id="mapZoomIn" aria-label="Inzoomen">+</button><button id="mapZoomOut" aria-label="Uitzoomen">−</button><button id="mapReset" aria-label="Camera resetten">⌂</button></div>
+    <div class="map-credit">3D-terrein // EFTC FIELD INTEL · kaartdata: <a href="https://tarkov.dev/map/customs" target="_blank" rel="noopener">Tarkov.dev</a></div>
+    <div class="map-overlay"><strong>CUSTOMS // 3D FIELD INTEL</strong><span>DRAG ROTATE · SCROLL ZOOM · PvE</span></div>
+    <div id="map3dStatus" class="map-3d-status">3D SCENE // wordt opgebouwd…</div>
   </div>
   <div class="section-heading" style="margin-top:14px"><strong id="mapMarkerTitle">Selecteer een locatie</strong><span class="muted small">Klik op een marker op de kaart of in de locatielijst</span></div>
   <div id="mapMarkerDescription" class="muted small">Kies een marker om de locatie-informatie te bekijken.</div>
   <div class="map-marker-list" id="mapMarkerList"></div>
   <div class="map-legend"><span>🟠 POI / gebouw</span><span>🟦 Extract-zone</span><span>🟢 Oriëntatiepunt</span><span>🔴 Gevaar / hotspot</span></div>
-  <p id="mapStatus" class="status small">3D-engine wordt gestart zodra je bent ingelogd…</p>
+  <p id="mapStatus" class="status small">TACTICAL DATA // Customs PvE-kaart wordt geladen…</p>
 </section>
 <section id="quest-manager" class="panel platform-section">
   <div class="section-heading"><div><h2 style="margin:0"><span class="section-icon">⚑</span> Quest Manager <small class="section-kicker">PVE MISSION CONTROL</small></h2><div class="muted">Bewaar je eigen quests en vink persoonlijke voortgang af. Deze lijst is privé voor jouw account.</div></div></div>
@@ -260,6 +290,7 @@ footer{border-top:1px solid #26352a;margin-top:35px;color:#829184}
 </section>
 </main>
 <footer>EFTC DUTCH CREW · ONE CREW · ONE MISSION · DUTCH PRIDE<br>Onafhankelijke fan-made communitytool · Niet verbonden aan Battlestate Games</footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -676,51 +707,62 @@ $("questForm").addEventListener("submit",async e=>{
 $("questSearch").addEventListener("input",renderQuests);
 
 // ==========================================================
-// EFTC CUSTOMS — interactieve schematische Three.js preview
-// ==========================================================
-let eftcMapRenderer=null,eftcMapScene=null,eftcMapCamera=null,eftcMapControls=null,eftcMapFrame=0,eftcMapAutoRotate=false;
-const customsMarkers=[
- {name:"Big Red",icon:"🏭",kind:"POI / opslag",desc:"Big Red / Customs terminal aan de westzijde van Customs. Bekend herkenningspunt met het Tarcone Director's Office.",mapX:14.7,mapY:65.4,color:"poi"},
- {name:"Crossroads",icon:"🚧",kind:"Extract-zone",desc:"Extract aan de westelijke rand. De beschikbaarheid hangt af van je raid en de extractlijst in-game.",mapX:2.1,mapY:76.7,color:"extract"},
- {name:"Trailer Park",icon:"🚚",kind:"Extract-zone",desc:"Zuidwestelijke sector met trailers en opslag. Controleer of deze extract in jouw raid actief is.",mapX:15.0,mapY:83.8,color:"extract"},
- {name:"Train Yard",icon:"🚂",kind:"POI / spoor",desc:"Spoor- en rangeergebied in de centrale industriële zone.",mapX:65.9,mapY:55.9,color:"poi"},
- {name:"Dorms",icon:"🏢",kind:"POI / gebouwen",desc:"Twee- en drieverdiepingencomplex aan de noordelijke zijde. Belangrijke locatie voor quests, sleutels en gevechten.",mapX:53.5,mapY:16.0,color:"poi"},
- {name:"New Gas",icon:"⛽",kind:"POI / tankstation",desc:"Tankstation aan de oostelijke hoofdroute. Een bekend herkenningspunt en mogelijke hotspot.",mapX:72.5,mapY:37.9,color:"poi"},
- {name:"Old Gas",icon:"⛽",kind:"POI / tankstation",desc:"Oud tankstation aan de zuidelijke route. Extractvoorwaarden kunnen per raid verschillen.",mapX:65.7,mapY:75.4,color:"poi"},
- {name:"Stronghold / Fortress",icon:"🛡️",kind:"Hotspot",desc:"Versterkt industrieel complex in het midden van Customs. Houd rekening met vijandelijke AI en lange zichtlijnen.",mapX:53.6,mapY:66.9,color:"hotspot"},
- {name:"ZB-1011",icon:"🟦",kind:"Extract-zone",desc:"Bunkerextract aan de oostelijke zijde. Controleer altijd of deze extract voor jouw PMC- of Scav-raid beschikbaar is.",mapX:93.4,mapY:67.8,color:"extract"},
- {name:"RUAF Roadblock",icon:"🟦",kind:"Extract-zone",desc:"Roadblock-extract. De status kan per spelmodus en patch verschillen; vertrouw op de extractlijst in je raid.",mapX:32.0,mapY:82.2,color:"extract"},
- {name:"Warehouse 4",icon:"📦",kind:"POI / opslag",desc:"Warehouse 4 in het industriële deel van Customs. De omgeving bevat meerdere routes en herkenningspunten.",mapX:65.9,mapY:55.9,color:"poi"},
- {name:"Construction",icon:"🏗️",kind:"POI / bouw",desc:"Oud construction-gebied met open terrein en zichtlijnen richting het midden van Customs.",mapX:41.8,mapY:45.2,color:"poi"}
-];
-function selectMapMarker(index){
- const m=customsMarkers[index];if(!m)return;
- $("mapMarkerTitle").textContent=m.name;$("mapMarkerDescription").textContent=m.desc;
- document.querySelectorAll(".map-marker").forEach((el,i)=>el.classList.toggle("active",i===index));
- document.querySelectorAll(".map-pin").forEach((el,i)=>el.classList.toggle("active",i===index));
-}
-const markerList=$("mapMarkerList"),pinLayer=$("mapPins");
-customsMarkers.forEach((m,i)=>{
- const b=document.createElement("button");b.className="map-marker";b.dataset.marker=String(i);b.innerHTML=`${m.icon} ${m.name}<small>${m.kind}</small>`;b.addEventListener("click",()=>selectMapMarker(i));markerList.appendChild(b);
- const pin=document.createElement("button");pin.className="map-pin "+m.color;pin.style.setProperty("--x",m.mapX+"%");pin.style.setProperty("--y",m.mapY+"%");pin.title=m.name;pin.setAttribute("aria-label",m.name);pin.textContent=m.icon;pin.addEventListener("click",ev=>{ev.stopPropagation();selectMapMarker(i);});pinLayer.appendChild(pin);
-});
-let mapScale=1,mapOffsetX=0,mapOffsetY=0,mapDragging=false,mapStartX=0,mapStartY=0,mapOriginX=0,mapOriginY=0;
-function applyMapTransform(){const a=$("mapArtboard");if(a)a.style.transform=`translate(calc(-50% + ${mapOffsetX}px),calc(-50% + ${mapOffsetY}px)) scale(${mapScale})`;}
-$("mapZoomIn").addEventListener("click",()=>{mapScale=Math.min(2.8,mapScale+.2);applyMapTransform();});
-$("mapZoomOut").addEventListener("click",()=>{mapScale=Math.max(.75,mapScale-.2);if(mapScale===.75){mapOffsetX=0;mapOffsetY=0;}applyMapTransform();});
-$("mapReset").addEventListener("click",()=>{mapScale=1;mapOffsetX=0;mapOffsetY=0;applyMapTransform();});
-const mapViewport=$("mapViewport");
-mapViewport.addEventListener("pointerdown",ev=>{if(ev.target.closest(".map-pin"))return;mapDragging=true;mapStartX=ev.clientX;mapStartY=ev.clientY;mapOriginX=mapOffsetX;mapOriginY=mapOffsetY;mapViewport.classList.add("dragging");mapViewport.setPointerCapture(ev.pointerId);});
-mapViewport.addEventListener("pointermove",ev=>{if(!mapDragging)return;mapOffsetX=mapOriginX+(ev.clientX-mapStartX);mapOffsetY=mapOriginY+(ev.clientY-mapStartY);applyMapTransform();});
-function stopMapDrag(){mapDragging=false;mapViewport.classList.remove("dragging");}
-mapViewport.addEventListener("pointerup",stopMapDrag);mapViewport.addEventListener("pointercancel",stopMapDrag);
-mapViewport.addEventListener("wheel",ev=>{ev.preventDefault();mapScale=Math.max(.75,Math.min(2.8,mapScale+(ev.deltaY<0?.12:-.12)));applyMapTransform();},{passive:false});
-async function initCustomsMap(){
- const img=$("customsMapImage");if(!img)return;
- img.addEventListener("load",()=>{$("mapStatus").textContent="FIELD INTEL ONLINE // Sleep om te verplaatsen · scroll of gebruik +/− om te zoomen · selecteer een marker voor locatie-informatie.";},{once:true});
- img.addEventListener("error",()=>{$("mapStatus").textContent="De externe kaartafbeelding kon niet laden. Controleer je internetverbinding of open de kaartbron via de link onderaan.";},{once:true});
- if(img.complete&&img.naturalWidth){$("mapStatus").textContent="FIELD INTEL ONLINE // Kaart geladen.";}
-}
+// EFTC CUSTOMS — 4D FIELD INTEL (map + floor + spawn + extract layers)
+// Exact positional data is loaded for PvE from the community Tarkov data API.
+const EFTC_MAP_API="https://api.tarkov-stammtisch.de/api/v2/pve/maps";
+const EFTC_MAP_BOUNDS={minX:-365.64,maxX:705.64,minZ:-305.53,maxZ:235.54};
+let eftcMapItems=[],eftcPoiItems=[];let eftc3d=null,eftc3dObjects=[],eftc3dMarkers=[];
+const eftcMapLayerState={pmc:true,scav:true,pmcExtract:true,scavExtract:true,shared:true,poi:true};
+const eftcMapNames={pmc:"PMC-spawn",scav:"Scav-spawn",pmcExtract:"PMC-extract",scavExtract:"Scav-extract",shared:"Shared-extract",poi:"Herkenningspunt"};
+function eftcLocalized(v){if(typeof v==="string")return v;if(v&&typeof v==="object")return v.en||v.name||v.default||Object.values(v).find(x=>typeof x==="string")||"Onbekend";return "Onbekend";}
+function eftcPosition(o){let p=o?.position||o?.coordinates||o?.location||o;if(Array.isArray(p))return p.length>=3?{x:Number(p[0]),z:Number(p[2]),h:Number(p[1])}:{x:Number(p[0]),z:Number(p[1]),h:0};if(!p||typeof p!=="object")return null;const x=Number(p.x??p.X),z=Number(p.z??p.Z??p.y??p.Y),h=Number(p.y??p.Y??0);return Number.isFinite(x)&&Number.isFinite(z)?{x,z,h}:null;}
+function eftcMapPercent(pos){const b=EFTC_MAP_BOUNDS;return{x:(pos.x-b.minX)/(b.maxX-b.minX)*100,y:(b.maxZ-pos.z)/(b.maxZ-b.minZ)*100};}
+function eftcMapCategory(o,kind){const s=String(o.side||o.faction||o.type||o.category||o.spawnType||o.name||"").toLowerCase();if(kind==="spawn"){if(/usec|bear|pmc/.test(s))return"pmc";if(/savage|scav/.test(s))return"scav";return"scav";}const f=String(o.faction||o.side||"").toLowerCase();if(f.includes("pmc")||f.includes("usec")||f.includes("bear"))return"pmcExtract";if(f.includes("scav")||f.includes("savage"))return"scavExtract";return"shared";}
+function eftcFloorMatch(h,floor){if(floor==="all")return true;if(!Number.isFinite(h))return floor==="ground";if(floor==="under")return h<-.5;if(floor==="ground")return h>=-.5&&h<2.7;if(floor==="2")return h>=2.7&&h<6.5;if(floor==="3")return h>=6.5&&h<11.2;if(floor==="4")return h>=11.2;return true;}
+function eftcAddMapItem(o,kind){const pos=eftcPosition(o);if(!pos)return null;const pt=eftcMapPercent(pos);if(pt.x<0||pt.x>100||pt.y<0||pt.y>100)return null;const category=eftcMapCategory(o,kind),name=eftcLocalized(o.name||o.label||o.id||o.zoneName);return{id:String(o.id||`${kind}-${name}-${pos.x}-${pos.z}`),name,kind:category,kindLabel:eftcMapNames[category],x:pt.x,y:pt.y,height:pos.h,condition:eftcLocalized(o.description||o.requirement||o.conditions||"Bekijk voorwaarden in-game"),raw:o};}
+function eftcFindCustoms(payload,depth=0){if(depth>7||payload==null)return null;if(Array.isArray(payload)){for(const v of payload){const hit=eftcFindCustoms(v,depth+1);if(hit)return hit;}return null;}if(typeof payload==="object"){const nm=String(payload.normalizedName||payload.nameId||payload.name?.en||payload.name?.name||payload.name||payload.id||"").toLowerCase().replace(/[^a-z]/g,"");if(nm==="customs"&&(Array.isArray(payload.spawns)||Array.isArray(payload.extracts)))return payload;if(payload.customs){const hit=eftcFindCustoms(payload.customs,depth+1);if(hit)return hit;}for(const v of Object.values(payload)){const hit=eftcFindCustoms(v,depth+1);if(hit)return hit;}}return null;}
+function eftcMapShowStatus(message,isError=false){const el=$("map3dStatus");if(el){el.textContent=message;el.style.color=isError?"#ff9b8e":"";}}
+function eftc3dWorld(xPct,yPct){return{x:(xPct-50)*10.7,z:(yPct-50)*5.4};}
+function eftc3dBuild(){const canvas=$("customs3d");if(!canvas||eftc3d)return;const T=window.THREE;if(!T){eftcMapShowStatus("3D ENGINE NIET GELADEN // controleer internetverbinding",true);return;}
+ const scene=new T.Scene();scene.background=new T.Color(0x0b1115);scene.fog=new T.Fog(0x0b1115,115,230);
+ const camera=new T.PerspectiveCamera(42,1,.1,700);camera.position.set(65,75,95);
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ scene.add(new T.HemisphereLight(0xc9d9c0,0x29301f,2.1));const sun=new T.DirectionalLight(0xffedcf,2.4);sun.position.set(-45,90,-30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+ const root=new T.Group();scene.add(root);
+ // Gently undulating terrain with a thick, visible earth cutaway.
+ const geo=new T.PlaneGeometry(1070/10,544/10,100,60);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);const hills=Math.sin(x*.085)*.75+Math.cos(z*.11)*.55+Math.sin((x+z)*.045)*.55;pos.setY(i,hills);}
+ geo.computeVertexNormals();const mat=new T.MeshStandardMaterial({color:0x78935c,roughness:1,metalness:0});const land=new T.Mesh(geo,mat);land.receiveShadow=true;land.castShadow=true;root.add(land);
+ const slab=new T.Mesh(new T.BoxGeometry(107,5.4,54.4),new T.MeshStandardMaterial({color:0x60402a,roughness:1}));slab.position.y=-3.2;slab.receiveShadow=true;root.add(slab);
+ // Main road network: broad industrial roads and connecting tracks.
+ const roadMat=new T.MeshStandardMaterial({color:0x77766b,roughness:1});function road(points,width=1.15){const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(p[0],.22,p[1])));const mesh=new T.Mesh(new T.TubeGeometry(curve,Math.max(30,points.length*12),width/2,7,false),roadMat);root.add(mesh);}
+ road([[-49,5],[-30,1],[-12,-2],[7,-5],[25,-10],[49,-15]],1.5);road([[-42,20],[-25,12],[-8,4],[12,0],[32,-8],[47,-18]],1.1);road([[-18,25],[-14,12],[-5,0],[2,-12],[14,-24]],.9);road([[2,24],[8,12],[12,0],[18,-13],[24,-25]],.8);
+ // Trees add the wooded Customs perimeter and central forest belts.
+ const treeMat=new T.MeshStandardMaterial({color:0x477b3c,roughness:1}),trunkMat=new T.MeshStandardMaterial({color:0x65472c});let seed=246813;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ for(let i=0;i<390;i++){const x=(rand()-.5)*99,z=(rand()-.5)*48;if(Math.abs(z)<3&&x>-48&&x<48)continue;if(x>-5&&x<28&&z>-17&&z<10&&rand()<.72)continue;const h=1.1+rand()*2.2,r=.28+rand()*.28;const trunk=new T.Mesh(new T.CylinderGeometry(.09,.13,h*.35,5),trunkMat);trunk.position.set(x,.15+h*.16,z);root.add(trunk);const crown=new T.Mesh(new T.ConeGeometry(r*1.65,h,6),treeMat);crown.position.set(x,.15+h*.65,z);crown.castShadow=true;root.add(crown);}
+ // Industrial compounds and dormitory blocks, stylised as 3D landmarks.
+ const buildingMat=new T.MeshStandardMaterial({color:0x92958b,roughness:1}),roofMat=new T.MeshStandardMaterial({color:0x515b55,roughness:1});
+ function building(x,z,w,d,h,rot=0){const g=new T.Group();const b=new T.Mesh(new T.BoxGeometry(w,h,d),buildingMat);b.position.y=h/2+.18;b.castShadow=true;b.receiveShadow=true;g.add(b);const r=new T.Mesh(new T.BoxGeometry(w*1.04,.28,d*1.04),roofMat);r.position.y=h+.32;g.add(r);g.position.set(x,0,z);g.rotation.y=rot;root.add(g);}
+ building(-36,4,8,6,3,.1);building(-25,8,5,4,2.5);building(-12,0,6,5,3);building(4,-4,9,7,4);building(14,-8,7,5,3);building(29,-17,8,5,3);building(35,-21,6,4,2.6);building(42,-23,5,4,2.5);
+ const water=new T.Mesh(new T.BoxGeometry(10,.12,3),new T.MeshStandardMaterial({color:0x2d9ab0,roughness:.25,metalness:.1}));water.position.set(43,-.05,-5);root.add(water);
+ // Marker group will be refreshed as the user toggles layers.
+ eftc3d={T,scene,camera,renderer,root,markers:new T.Group(),target:new T.Vector3(0,0,0),distance:132,theta:.62,phi:1.02,drag:false,lastX:0,lastY:0};root.add(eftc3d.markers);
+ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}new ResizeObserver(resize).observe(canvas);resize();
+ function frame(){if(!eftc3d)return;const e=eftc3d;const d=e.distance;e.camera.position.set(e.target.x+d*Math.sin(e.phi)*Math.sin(e.theta),e.target.y+d*Math.cos(e.phi),e.target.z+d*Math.sin(e.phi)*Math.cos(e.theta));e.camera.lookAt(e.target);e.renderer.render(e.scene,e.camera);requestAnimationFrame(frame);}frame();
+ canvas.addEventListener("pointerdown",ev=>{eftc3d.drag=true;eftc3d.lastX=ev.clientX;eftc3d.lastY=ev.clientY;canvas.setPointerCapture(ev.pointerId);});canvas.addEventListener("pointermove",ev=>{if(!eftc3d?.drag)return;const dx=ev.clientX-eftc3d.lastX,dy=ev.clientY-eftc3d.lastY;eftc3d.lastX=ev.clientX;eftc3d.lastY=ev.clientY;eftc3d.theta-=dx*.006;eftc3d.phi=Math.max(.22,Math.min(1.48,eftc3d.phi+dy*.005));});const stop=()=>{if(eftc3d)eftc3d.drag=false;};canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);canvas.addEventListener("wheel",ev=>{ev.preventDefault();eftc3d.distance=Math.max(65,Math.min(205,eftc3d.distance+ev.deltaY*.09));},{passive:false});
+ eftcMapShowStatus("3D TERRAIN ONLINE // sleep om te draaien · scroll om te zoomen");}
+function eftc3dRefreshMarkers(){if(!eftc3d)return;const {T,markers}=eftc3d;while(markers.children.length){const o=markers.children[0];markers.remove(o);o.traverse?.(n=>{n.geometry?.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose();}});}eftc3dMarkers=[];const floor=$("mapFloor")?.value||"all",q=($("mapSearch")?.value||"").trim().toLowerCase();const visible=[...eftcPoiItems,...eftcMapItems].filter(m=>eftcMapLayerState[m.kind]&&eftcFloorMatch(m.height,floor)&&(!q||(m.name+" "+m.kindLabel).toLowerCase().includes(q)));visible.forEach(m=>{const p=eftc3dWorld(m.x,m.y);const color=m.kind==="pmc"?0x4aa8e8:m.kind==="scav"?0xe0b14d:m.kind==="pmcExtract"?0x52d5a5:m.kind==="scavExtract"?0xf08b4c:m.kind==="shared"?0xb7d66b:0xe46c56;const group=new T.Group();group.position.set(p.x,2.3,p.z);const pin=new T.Mesh(new T.CylinderGeometry(.48,.48,.22,16),new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.35}));pin.position.y=.2;group.add(pin);const stem=new T.Mesh(new T.CylinderGeometry(.07,.07,1.3,8),new T.MeshStandardMaterial({color:0xf0e8d0}));stem.position.y=.95;group.add(stem);const head=new T.Mesh(new T.SphereGeometry(.35,12,10),new T.MeshStandardMaterial({color}));head.position.y=1.7;group.add(head);group.userData.item=m;markers.add(group);eftc3dMarkers.push(group);});$("mapDataState").textContent=`3D LIVE PVE DATA // ${eftcMapItems.filter(m=>m.kind.endsWith("Extract")||m.kind==="shared").length} EXTRACTS · ${eftcMapItems.filter(m=>m.kind==="pmc"||m.kind==="scav").length} SPAWNS · ${visible.length} ZICHTBAAR`;}
+function eftcRenderMapLayers(){const list=$("mapMarkerList");if(!list)return;list.innerHTML="";const floor=$("mapFloor")?.value||"all",q=($("mapSearch")?.value||"").trim().toLowerCase();const visible=[...eftcPoiItems,...eftcMapItems].filter(m=>eftcMapLayerState[m.kind]&&eftcFloorMatch(m.height,floor)&&(!q||(m.name+" "+m.kindLabel).toLowerCase().includes(q)));visible.forEach(m=>{const b=document.createElement("button");b.className="map-marker";b.innerHTML=`<strong>${m.kindLabel}</strong><small>${m.name}</small>`;b.addEventListener("click",()=>selectEftcMapItem(m));list.appendChild(b);});eftc3dRefreshMarkers();if(!visible.length)eftcMapShowStatus("Geen markers voor deze filters. Kies een andere laag of kaartniveau.");}
+function selectEftcMapItem(m){$("mapMarkerTitle").textContent=m.name;$("mapMarkerDescription").textContent=m.kindLabel+" · Customs PvE · "+(m.condition||"Controleer de actuele voorwaarden in-game.");document.querySelectorAll(".map-marker").forEach(el=>el.classList.toggle("active",el.textContent.includes(m.name)));if(eftc3d){const p=eftc3dWorld(m.x,m.y);eftc3d.target.set(p.x,0,p.z);}}
+async function initCustomsMap(){eftc3dBuild();try{eftcMapShowStatus("TACTICAL DATA // Customs PvE spawn- en extractposities ophalen…");const res=await fetch(EFTC_MAP_API,{headers:{Accept:"application/json"},cache:"no-store"});if(!res.ok)throw new Error("Kaartdatabron antwoordde met "+res.status);const payload=await res.json();const map=eftcFindCustoms(payload);if(!map)throw new Error("Customs PvE niet gevonden in de kaartdata");const spawns=Array.isArray(map.spawns)?map.spawns:[],extracts=Array.isArray(map.extracts)?map.extracts:(Array.isArray(map.exits)?map.exits:[]);eftcMapItems=[];spawns.forEach(o=>{const m=eftcAddMapItem(o,"spawn");if(m)eftcMapItems.push(m);});extracts.forEach(o=>{const m=eftcAddMapItem(o,"extract");if(m)eftcMapItems.push(m);});if(!spawns.length||!extracts.length)throw new Error("Geen volledige spawn- en extractdata ontvangen.");eftcPoiItems=[{name:"Big Red",kind:"poi",kindLabel:eftcMapNames.poi,x:14.7,y:65.4,height:0,condition:"Customs terminal / Tarcone Director's Office."},{name:"Crossroads",kind:"poi",kindLabel:eftcMapNames.poi,x:2.1,y:76.7,height:0,condition:"Westelijke kruising."},{name:"Trailer Park",kind:"poi",kindLabel:eftcMapNames.poi,x:15,y:83.8,height:0,condition:"Trailer Park-sector."},{name:"Dorms",kind:"poi",kindLabel:eftcMapNames.poi,x:53.5,y:16,height:0,condition:"Dormitory-complex."},{name:"New Gas",kind:"poi",kindLabel:eftcMapNames.poi,x:72.5,y:37.9,height:0,condition:"Tankstation aan de hoofdroute."},{name:"Old Gas",kind:"poi",kindLabel:eftcMapNames.poi,x:65.7,y:75.4,height:0,condition:"Oud tankstation."},{name:"Fortress",kind:"poi",kindLabel:eftcMapNames.poi,x:53.6,y:66.9,height:0,condition:"Versterkt industrieel complex."},{name:"Construction",kind:"poi",kindLabel:eftcMapNames.poi,x:41.8,y:45.2,height:0,condition:"Construction-sector."}];eftcRenderMapLayers();eftcMapShowStatus("CUSTOMS 3D ONLINE // live PvE markers geladen.");}catch(err){eftcMapItems=[];eftcRenderMapLayers();eftcMapShowStatus("3D TERRAIN ONLINE // spawn/extractdata niet beschikbaar: "+err.message,true);}}
+$("mapLayerBar")?.addEventListener("change",ev=>{const key=ev.target?.dataset?.layer;if(key){eftcMapLayerState[key]=ev.target.checked;eftcRenderMapLayers();}});
+$("mapFloor")?.addEventListener("change",eftcRenderMapLayers);
+$("mapSearch")?.addEventListener("input",eftcRenderMapLayers);
+$("mapZoomIn").addEventListener("click",()=>{if(eftc3d)eftc3d.distance=Math.max(65,eftc3d.distance-12);});
+$("mapZoomOut").addEventListener("click",()=>{if(eftc3d)eftc3d.distance=Math.min(205,eftc3d.distance+12);});
+$("mapReset").addEventListener("click",()=>{if(eftc3d){eftc3d.distance=132;eftc3d.theta=.62;eftc3d.phi=1.02;eftc3d.target.set(0,0,0);}});
+// Initial map is loaded after authentication by the existing platform flow.
+
 
 
 </script>
